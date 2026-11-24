@@ -205,16 +205,6 @@ export function LandingView({
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               )}
-
-              <button
-                type="button"
-                onClick={() => setShowQrInstallModal(true)}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#D7DDD4] bg-white px-3.5 py-2 text-xs font-semibold text-[#141A15] transition-colors hover:border-[#15803D] hover:text-[#15803D] whitespace-nowrap shrink-0 dark:border-[#2E3C30] dark:bg-[#151C16] dark:text-[#EDF2EE] dark:hover:border-[#4ADE80] dark:hover:text-[#4ADE80]"
-                title={isEn ? "Install on Mobile via QR" : "Pasang di Ponsel via QR"}
-              >
-                <QrCode className="h-4 w-4 text-[#15803D] dark:text-[#4ADE80]" aria-hidden="true" />
-                <span>{isEn ? "Open on Phone" : "Buka di Ponsel"}</span>
-              </button>
             </div>
 
             <p className="text-xs text-[#576359] dark:text-[#98A69A]">
@@ -223,27 +213,12 @@ export function LandingView({
                 : "Mencakup Cabai Merah Keriting · Cabai Rawit Merah · Cabai Merah Besar"}
             </p>
 
-            {user ? (
+            {user && (
               <p className="text-xs text-[#465148] dark:text-[#B8C4BA]">
                 {isEn
                   ? `Signed in as ${user.displayName} (${getRoleLabel(user.role, language)}). Navigation and tools reflect your role permissions.`
                   : `Masuk sebagai ${user.displayName} (${getRoleLabel(user.role, language)}). Menu dan fitur disesuaikan dengan hak akses peran Anda.`}
               </p>
-            ) : (
-              onOpenAuth && (
-                <p className="text-xs text-[#465148] dark:text-[#B8C4BA]">
-                  {isEn
-                    ? "Workspace tools (Plant Doctor, Price Advisor, Planting Log, Pest Alert & Settings) require login. "
-                    : "Alat ruang kerja (Dokter Tanaman, Penasihat Harga, Catatan Tanam, Peringatan Hama & Pengaturan) memerlukan akun. "}
-                  <button
-                    type="button"
-                    onClick={onOpenAuth}
-                    className="font-semibold text-[#15803D] underline underline-offset-4 hover:text-[#166534] dark:text-[#4ADE80] dark:hover:text-[#BBF7D0]"
-                  >
-                    {isEn ? "Sign in with Google or Dev Demo" : "Masuk dengan Google atau Akun Demo"}
-                  </button>
-                </p>
-              )
             )}
           </div>
         </div>
@@ -851,7 +826,7 @@ export function LandingView({
               </h2>
               <p className="max-w-2xl text-sm leading-relaxed text-[#465148] dark:text-[#B8C4BA]">
                 {isEn
-                  ? "Use SmartChilli directly in your garden without downloading from app stores. It caches offline diagnostic tools, reminders, and price forecasts directly onto your device."
+                  ? "Use SmartChilli directly in your field without downloading from app stores. It caches offline diagnostic tools, reminders, and price forecasts directly onto your device."
                   : "Gunakan SmartChilli langsung di kebun tanpa perlu mengunduh dari app store. Aplikasi otomatis menyimpan diagnosis luring, pengingat pupuk, dan prakiraan harga di perangkat Anda."}
               </p>
             </div>
