@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Download, QrCode, Share2, Smartphone, X } from "lucide-react";
 import { generateQrDataUrl } from "../services/qrCodeHelpers";
 import type { AppLanguage } from "../types";
@@ -34,7 +35,7 @@ export function PwaQrModal({ language, onClose }: PwaQrModalProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
-  return (
+  const modalContent = (
     <div
       role="dialog"
       aria-modal="true"
@@ -166,5 +167,9 @@ export function PwaQrModal({ language, onClose }: PwaQrModalProps) {
       </div>
     </div>
   );
+
+  return typeof document !== "undefined"
+    ? createPortal(modalContent, document.body)
+    : modalContent;
 }
 
