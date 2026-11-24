@@ -1,0 +1,66 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #141A15;
+    background-color: #F8F9F7;
+  }
+
+  html.dark {
+    color: #EDF2EE;
+    background-color: #0D120E;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@page {
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #141a15 !important;
+  }
+
+  body.qr-print-active #root {
+    display: none !important;
+  }
+
+  body.qr-print-active #qr-print-portal {
+    display: block !important;
+    background: #ffffff !important;
+    color: #141a15 !important;
+  }
+
+  .qr-sign-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+

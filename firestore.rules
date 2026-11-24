@@ -1,0 +1,417 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything unless explicitly permitted below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerified() && request.auth.uid == uid;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerified() && request.auth.token.email == 'miothemes@gmail.com';
+    }
+
+    function hasUserDoc() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function currentUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+        (isVerified() && hasUserDoc() && currentUserRole() == 'admin');
+    }
+
+    function isAgronomist() {
+      return isVerified() && hasUserDoc() && currentUserRole() == 'agronomist';
+    }
+
+    function isViewer() {
+      return isVerified() && hasUserDoc() && currentUserRole() == 'viewer';
+    }
+
+    function canWriteFarmData() {
+      return isAdmin() || (isVerified() && !isViewer());
+    }
+
+    function isValidRole(role) {
+      return role is string &&
+        (role == 'admin' || role == 'agronomist' || role == 'farmer' || role == 'viewer');
+    }
+
+    function isValidIsoDateString(val) {
+      return val is string &&
+        val.size() == 10 &&
+        val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidBoundedStringArray(arr) {
+      return arr is list &&
+        arr.size() <= 10 &&
+        (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 40));
+    }
+
+    function isValidDiseaseKey(val) {
+      return val is string &&
+        (
+          val == 'anthracnose' ||
+          val == 'leaf_curl_virus' ||
+          val == 'cercospora' ||
+          val == 'bacterial_wilt' ||
+          val == 'thrips_mites' ||
+          val == 'armyworm'
+        );
+    }
+
+    function isValidSeverity(val) {
+      return val is string && (val == 'low' || val == 'moderate' || val == 'severe');
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'role', 'regionNote', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.uid == userId &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 80 &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 160 &&
+        isValidRole(data.role) &&
+        (!('regionNote' in data) || (data.regionNote is string && data.regionNote.size() <= 80)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPlantingRecord(data) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'blockName',
+          'varietyId',
+          'plantedDate',
+          'areaNote',
+          'completedMilestones',
+          'dismissedReminders',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerUid',
+          'blockName',
+          'varietyId',
+          'plantedDate',
+          'areaNote',
+          'expectedHarvestKg',
+          'actualHarvestKg',
+          'completedMilestones',
+          'dismissedReminders',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerUid) &&
+        data.blockName is string &&
+        data.blockName.size() >= 1 &&
+        data.blockName.size() <= 80 &&
+        data.varietyId is string &&
+        (data.varietyId == 'cmk' || data.varietyId == 'crm' || data.varietyId == 'cmb') &&
+        isValidIsoDateString(data.plantedDate) &&
+        data.areaNote is string &&
+        data.areaNote.size() <= 100 &&
+        (!('expectedHarvestKg' in data) || (data.expectedHarvestKg is number && data.expectedHarvestKg >= 0 && data.expectedHarvestKg <= 1000000)) &&
+        (!('actualHarvestKg' in data) || (data.actualHarvestKg is number && data.actualHarvestKg >= 0 && data.actualHarvestKg <= 1000000)) &&
+        isValidBoundedStringArray(data.completedMilestones) &&
+        isValidBoundedStringArray(data.dismissedReminders) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFertilizerApplication(data) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'recordId',
+          'fertilizerType',
+          'quantity',
+          'unit',
+          'appliedDate',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerUid',
+          'recordId',
+          'fertilizerType',
+          'quantity',
+          'unit',
+          'appliedDate',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerUid) &&
+        isValidId(data.recordId) &&
+        data.fertilizerType is string &&
+        data.fertilizerType.size() >= 1 &&
+        data.fertilizerType.size() <= 80 &&
+        data.quantity is number &&
+        data.quantity > 0 &&
+        data.quantity <= 100000 &&
+        data.unit is string &&
+        (data.unit == 'kg' || data.unit == 'g' || data.unit == 'L' || data.unit == 'mL') &&
+        isValidIsoDateString(data.appliedDate) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 200)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPestReport(data) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'reporterLabel',
+          'regionId',
+          'regionLabel',
+          'lat',
+          'lng',
+          'diseaseKey',
+          'varietyId',
+          'severity',
+          'affectedHectares',
+          'reportedDate',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerUid',
+          'reporterLabel',
+          'regionId',
+          'regionLabel',
+          'lat',
+          'lng',
+          'diseaseKey',
+          'varietyId',
+          'severity',
+          'affectedHectares',
+          'reportedDate',
+          'verifiedByAgronomist',
+          'notes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerUid) &&
+        data.reporterLabel is string &&
+        data.reporterLabel.size() >= 1 &&
+        data.reporterLabel.size() <= 80 &&
+        isValidId(data.regionId) &&
+        data.regionLabel is string &&
+        data.regionLabel.size() >= 1 &&
+        data.regionLabel.size() <= 100 &&
+        data.lat is number &&
+        data.lat >= -90 &&
+        data.lat <= 90 &&
+        data.lng is number &&
+        data.lng >= -180 &&
+        data.lng <= 180 &&
+        isValidDiseaseKey(data.diseaseKey) &&
+        data.varietyId is string &&
+        (data.varietyId == 'cmk' || data.varietyId == 'crm' || data.varietyId == 'cmb') &&
+        isValidSeverity(data.severity) &&
+        data.affectedHectares is number &&
+        data.affectedHectares > 0 &&
+        data.affectedHectares <= 10000 &&
+        isValidIsoDateString(data.reportedDate) &&
+        (!('verifiedByAgronomist' in data) || data.verifiedByAgronomist is bool) &&
+        data.notes is string &&
+        data.notes.size() <= 300 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Users & RBAC Role Assignments (PII restricted to owner or admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isVerified() && (isBootstrappedAdmin() || resource.data.uid == request.auth.uid);
+
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().email == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().role == 'farmer' ||
+          (isBootstrappedAdmin() && incoming().role == 'admin')
+        );
+
+      allow update: if isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['role', 'regionNote', 'displayName', 'updatedAt'])
+          ) ||
+          (
+            isOwner(userId) &&
+            incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'regionNote', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // Planting Records
+    match /plantingRecords/{recordId} {
+      allow get: if isValidId(recordId) &&
+        isVerified() &&
+        (existing().ownerUid == request.auth.uid || isAdmin() || isAgronomist());
+
+      allow list: if isVerified() &&
+        (isBootstrappedAdmin() || resource.data.ownerUid == request.auth.uid);
+
+      allow create: if isValidId(recordId) &&
+        canWriteFarmData() &&
+        isValidPlantingRecord(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(recordId) &&
+        canWriteFarmData() &&
+        isValidPlantingRecord(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (existing().ownerUid == request.auth.uid || isAdmin() || isAgronomist()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'blockName',
+          'varietyId',
+          'plantedDate',
+          'areaNote',
+          'expectedHarvestKg',
+          'actualHarvestKg',
+          'completedMilestones',
+          'dismissedReminders',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(recordId) &&
+        canWriteFarmData() &&
+        (existing().ownerUid == request.auth.uid || isAdmin());
+    }
+
+    // Fertilizer Applications (Master Gate verifies parent plantingRecord exists)
+    match /fertilizerApplications/{applicationId} {
+      allow get: if isValidId(applicationId) &&
+        isVerified() &&
+        (existing().ownerUid == request.auth.uid || isAdmin() || isAgronomist());
+
+      allow list: if isVerified() &&
+        (isBootstrappedAdmin() || resource.data.ownerUid == request.auth.uid);
+
+      allow create: if isValidId(applicationId) &&
+        canWriteFarmData() &&
+        isValidFertilizerApplication(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/plantingRecords/$(incoming().recordId)) &&
+        (
+          get(/databases/$(database)/documents/plantingRecords/$(incoming().recordId)).data.ownerUid == request.auth.uid ||
+          isAdmin() ||
+          isAgronomist()
+        );
+
+      allow update: if isValidId(applicationId) &&
+        canWriteFarmData() &&
+        isValidFertilizerApplication(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().recordId == existing().recordId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (existing().ownerUid == request.auth.uid || isAdmin() || isAgronomist()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'fertilizerType',
+          'quantity',
+          'unit',
+          'appliedDate',
+          'notes',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(applicationId) &&
+        canWriteFarmData() &&
+        (existing().ownerUid == request.auth.uid || isAdmin());
+    }
+
+    // Community Regional Pest & Disease Reports (non-PII field early-warning markers)
+    match /pestReports/{reportId} {
+      allow get: if isValidId(reportId) && isVerified();
+
+      allow list: if isVerified() && resource.data.regionId is string;
+
+      allow create: if isValidId(reportId) &&
+        canWriteFarmData() &&
+        isValidPestReport(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (!('verifiedByAgronomist' in incoming()) || incoming().verifiedByAgronomist == false || isAdmin() || isAgronomist());
+
+      allow update: if isValidId(reportId) &&
+        canWriteFarmData() &&
+        isValidPestReport(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (existing().ownerUid == request.auth.uid || isAdmin() || isAgronomist()) &&
+        (
+          isAdmin() ||
+          isAgronomist() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'severity',
+            'affectedHectares',
+            'notes',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(reportId) &&
+        canWriteFarmData() &&
+        (existing().ownerUid == request.auth.uid || isAdmin());
+    }
+  }
+}

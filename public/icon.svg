@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#15803D" />
+  <rect x="24" y="24" width="464" height="464" rx="94" stroke="#22C55E" stroke-opacity="0.35" stroke-width="8" />
+  <!-- Stem & Calyx -->
+  <path
+    d="M276 116C282 94 298 78 322 72C334 69 344 76 342 88C340 100 326 106 312 110C302 113 296 122 292 134L276 116Z"
+    fill="#BBF7D0"
+  />
+  <!-- Leaf Accent -->
+  <path
+    d="M272 134C238 112 198 116 176 142C206 164 244 162 272 134Z"
+    fill="#4ADE80"
+  />
+  <!-- Calyx Cap -->
+  <path
+    d="M226 158C248 136 292 134 316 156C328 168 326 184 308 190C284 198 250 198 228 188C214 182 214 169 226 158Z"
+    fill="#86EFAC"
+  />
+  <!-- Chili Pepper Body -->
+  <path
+    d="M234 182C268 186 306 186 324 196C344 208 352 246 340 296C324 364 274 414 214 434C186 443 158 432 162 412C165 397 192 384 212 362C236 334 246 298 232 254C224 228 214 202 234 182Z"
+    fill="#EF4444"
+  />
+  <!-- Subtle Gloss Highlight -->
+  <path
+    d="M308 222C314 252 304 296 280 338C268 359 252 374 236 384"
+    stroke="#FCA5A5"
+    stroke-width="14"
+    stroke-linecap="round"
+    stroke-opacity="0.7"
+  />
+</svg>

@@ -1,0 +1,6 @@
+{
+  "name": "SmartChilli",
+  "description": "Asisten lapangan berbahasa Indonesia untuk petani cabai: dokter tanaman berbasis foto dan penasihat harga serta waktu tanam dengan inferensi hibrida luring-awan.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

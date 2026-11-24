@@ -1,0 +1,270 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated SmartChilli user profile and RBAC role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "agronomist", "farmer", "viewer"]
+        },
+        "regionNote": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "PlantingRecord": {
+      "title": "PlantingRecord",
+      "description": "Chili planting plot record owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "blockName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "varietyId": {
+          "type": "string",
+          "enum": ["cmk", "crm", "cmb"]
+        },
+        "plantedDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "areaNote": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "expectedHarvestKg": {
+          "type": "number"
+        },
+        "actualHarvestKg": {
+          "type": "number"
+        },
+        "completedMilestones": {
+          "type": "array"
+        },
+        "dismissedReminders": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "blockName",
+        "varietyId",
+        "plantedDate",
+        "areaNote",
+        "completedMilestones",
+        "dismissedReminders",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FertilizerApplication": {
+      "title": "FertilizerApplication",
+      "description": "Fertilizer application event tied to a parent planting record.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recordId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fertilizerType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string",
+          "enum": ["kg", "g", "L", "mL"]
+        },
+        "appliedDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "recordId",
+        "fertilizerType",
+        "quantity",
+        "unit",
+        "appliedDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommunityPestReport": {
+      "title": "CommunityPestReport",
+      "description": "Geo-tagged chili pest or disease outbreak report contributed by regional farmers for early warning.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reporterLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "regionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "regionLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "diseaseKey": {
+          "type": "string",
+          "enum": [
+            "anthracnose",
+            "leaf_curl_virus",
+            "cercospora",
+            "bacterial_wilt",
+            "thrips_mites",
+            "armyworm"
+          ]
+        },
+        "varietyId": {
+          "type": "string",
+          "enum": ["cmk", "crm", "cmb"]
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["low", "moderate", "severe"]
+        },
+        "affectedHectares": { "type": "number" },
+        "reportedDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "verifiedByAgronomist": { "type": "boolean" },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerUid",
+        "reporterLabel",
+        "regionId",
+        "regionLabel",
+        "lat",
+        "lng",
+        "diseaseKey",
+        "varietyId",
+        "severity",
+        "affectedHectares",
+        "reportedDate",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles and RBAC role assignments. Readable only by the owner or bootstrapped/assigned admin."
+    },
+    "/plantingRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/PlantingRecord" },
+      "description": "Plot planting records synced for authenticated growers, agronomists, and admins."
+    },
+    "/fertilizerApplications/{applicationId}": {
+      "schema": { "$ref": "#/entities/FertilizerApplication" },
+      "description": "Fertilizer logs linked via recordId to a parent planting record."
+    },
+    "/pestReports/{reportId}": {
+      "schema": { "$ref": "#/entities/CommunityPestReport" },
+      "description": "Geo-tagged community pest outbreak reports readable by verified growers for regional early warning."
+    }
+  }
+}
