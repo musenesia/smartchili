@@ -184,3 +184,4 @@ export function useIntelligence(): IntelligenceContextValue {
   }
   return ctx;
 }
+
