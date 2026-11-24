@@ -142,8 +142,8 @@ export function PilotImpactView({
         err instanceof Error
           ? err.message
           : isEn
-          ? "Failed to run held-out accuracy test."
-          : "Gagal menjalankan uji akurasi set terpisah."
+            ? "Failed to run held-out accuracy test."
+            : "Gagal menjalankan uji akurasi set terpisah."
       );
     } finally {
       setRunningBenchmark(null);
@@ -164,8 +164,8 @@ export function PilotImpactView({
   const avgLatencyMs =
     benchmarkRows.length > 0
       ? Math.round(
-          benchmarkRows.reduce((acc, r) => acc + r.latencyMs, 0) / benchmarkRows.length
-        )
+        benchmarkRows.reduce((acc, r) => acc + r.latencyMs, 0) / benchmarkRows.length
+      )
       : null;
 
   const handleSubmitFeedback = (e: React.FormEvent) => {
@@ -228,8 +228,8 @@ export function PilotImpactView({
         </h1>
         <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#465148] dark:text-[#B8C4BA] sm:text-base">
           {isEn
-            ? "Three core SmartChilli success metrics: diagnosis accuracy on held-out chili photos, share of queries served on-device with no network, and pilot feedback from a farmer group."
-            : "Tiga ukuran keberhasilan utama SmartChilli: akurasi diagnosis pada foto uji terpisah, porsi kueri yang selesai langsung di perangkat tanpa sinyal, dan catatan umpan balik kelompok tani."}
+            ? "Three core SmartChili success metrics: diagnosis accuracy on held-out chili photos, share of queries served on-device with no network, and pilot feedback from a farmer group."
+            : "Tiga ukuran keberhasilan utama SmartChili: akurasi diagnosis pada foto uji terpisah, porsi kueri yang selesai langsung di perangkat tanpa sinyal, dan catatan umpan balik kelompok tani."}
         </p>
       </div>
 
@@ -245,8 +245,8 @@ export function PilotImpactView({
             {accuracyPercent !== null
               ? `${accuracyPercent}%`
               : isEn
-              ? "Not tested"
-              : "Belum diuji"}
+                ? "Not tested"
+                : "Belum diuji"}
           </p>
           <p className="mt-1 text-xs text-[#576359] dark:text-[#98A69A]">
             {benchmarkRows.length > 0
@@ -254,8 +254,8 @@ export function PilotImpactView({
                 ? `${matchedCount} of ${benchmarkRows.length} photos matched (avg ${avgLatencyMs} ms)`
                 : `${matchedCount} dari ${benchmarkRows.length} foto cocok (rata-rata ${avgLatencyMs} ms)`
               : isEn
-              ? "Run the 4-photo held-out evaluation below to measure accuracy."
-              : "Jalankan evaluasi 4 foto set uji di bawah untuk mengukur akurasi."}
+                ? "Run the 4-photo held-out evaluation below to measure accuracy."
+                : "Jalankan evaluasi 4 foto set uji di bawah untuk mengukur akurasi."}
           </p>
         </div>
 
@@ -290,8 +290,8 @@ export function PilotImpactView({
                 ? `Latest: ${pilotFeedback[0].groupName} (${pilotFeedback[0].region})`
                 : `Terakhir: ${pilotFeedback[0].groupName} (${pilotFeedback[0].region})`
               : isEn
-              ? "Stored locally on device for field extension summary."
-              : "Tersimpan lokal di perangkat untuk rekap pendampingan lapangan."}
+                ? "Stored locally on device for field extension summary."
+                : "Tersimpan lokal di perangkat untuk rekap pendampingan lapangan."}
           </p>
         </div>
       </div>
@@ -403,13 +403,13 @@ export function PilotImpactView({
                         ? row.engine === "cloud-gemini-4-hydrogen"
                           ? "Cloud Gemini"
                           : row.engine === "on-device-gemini-nano"
-                          ? "Gemini Nano"
-                          : isEn
-                          ? "Local Triage"
-                          : "Triage Lokal"
+                            ? "Gemini Nano"
+                            : isEn
+                              ? "Local Triage"
+                              : "Triage Lokal"
                         : isEn
-                        ? "Not run yet"
-                        : "Belum dijalankan"}
+                          ? "Not run yet"
+                          : "Belum dijalankan"}
                     </td>
                     <td className="py-3 pr-4 text-right font-mono text-xs tabular-nums text-[#465148] dark:text-[#B8C4BA]">
                       {row ? `${row.confidencePercent}% · ${row.latencyMs} ms` : "—"}
@@ -479,17 +479,17 @@ export function PilotImpactView({
                           ? log.feature === "Dokter Tanaman"
                             ? "Plant Doctor"
                             : log.feature === "Penasihat Harga"
-                            ? "Price Advisor"
-                            : log.feature === "Uji Set Terpisah"
-                            ? "Held-Out Test"
-                            : log.feature
+                              ? "Price Advisor"
+                              : log.feature === "Uji Set Terpisah"
+                                ? "Held-Out Test"
+                                : log.feature
                           : log.feature === "Plant Doctor"
-                          ? "Dokter Tanaman"
-                          : log.feature === "Price Advisor"
-                          ? "Penasihat Harga"
-                          : log.feature === "Held-Out Test"
-                          ? "Uji Set Terpisah"
-                          : log.feature}
+                            ? "Dokter Tanaman"
+                            : log.feature === "Price Advisor"
+                              ? "Penasihat Harga"
+                              : log.feature === "Held-Out Test"
+                                ? "Uji Set Terpisah"
+                                : log.feature}
                       </span>
                     </span>
                     <span className="font-mono tabular-nums text-[#576359] dark:text-[#98A69A]">
@@ -498,8 +498,8 @@ export function PilotImpactView({
                           ? "On-Device"
                           : "Di Perangkat"
                         : isEn
-                        ? "Cloud"
-                        : "Awan"}{" "}
+                          ? "Cloud"
+                          : "Awan"}{" "}
                       · {log.latencyMs} ms
                     </span>
                   </div>
@@ -539,208 +539,208 @@ export function PilotImpactView({
 
           {canSubmitFeedback ? (
             <form onSubmit={handleSubmitFeedback} className="mt-4 space-y-4">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div>
+                  <label
+                    htmlFor="fb-group"
+                    className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
+                  >
+                    {isEn ? "Farmer Group Name" : "Nama Kelompok Tani"}
+                  </label>
+                  <input
+                    id="fb-group"
+                    required
+                    type="text"
+                    value={groupName}
+                    onChange={(e) => setGroupName(e.target.value)}
+                    placeholder="e.g., Poktan Tani Makmur"
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-sm text-[#141A15] placeholder:text-[#8A958B] focus:border-[#15803D] focus:outline-none dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE] dark:placeholder:text-[#6C7A6E]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="fb-region"
+                    className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
+                  >
+                    {isEn ? "District / Production Hub" : "Kecamatan / Sentra"}
+                  </label>
+                  <input
+                    id="fb-region"
+                    required
+                    type="text"
+                    value={region}
+                    onChange={(e) => setRegion(e.target.value)}
+                    placeholder={isEn ? "e.g., Cikajang, Garut" : "Misal: Cikajang, Garut"}
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-sm text-[#141A15] placeholder:text-[#8A958B] focus:border-[#15803D] focus:outline-none dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE] dark:placeholder:text-[#6C7A6E]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="fb-members"
+                    className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
+                  >
+                    {isEn ? "Members Attended" : "Jumlah Anggota Hadir"}
+                  </label>
+                  <input
+                    id="fb-members"
+                    type="number"
+                    min={1}
+                    max={500}
+                    value={memberCount}
+                    onChange={(e) => setMemberCount(e.target.value)}
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 font-mono text-sm tabular-nums text-[#141A15] focus:border-[#15803D] focus:outline-none dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div>
+                  <label
+                    htmlFor="fb-r1"
+                    className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
+                  >
+                    {isEn ? "Diagnosis Clarity (1–5)" : "Kejelasan Diagnosis (1–5)"}
+                  </label>
+                  <select
+                    id="fb-r1"
+                    value={diagnosisClarityRating}
+                    onChange={(e) => setDiagnosisClarityRating(e.target.value)}
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-sm text-[#141A15] dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE]"
+                  >
+                    <option value="5">{isEn ? "5 — Very Clear" : "5 — Sangat Jelas"}</option>
+                    <option value="4">{isEn ? "4 — Clear" : "4 — Jelas"}</option>
+                    <option value="3">{isEn ? "3 — Fair" : "3 — Cukup"}</option>
+                    <option value="2">{isEn ? "2 — Unclear" : "2 — Kurang Jelas"}</option>
+                    <option value="1">{isEn ? "1 — Confusing" : "1 — Sulit Dipahami"}</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    htmlFor="fb-r2"
+                    className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
+                  >
+                    {isEn ? "Timing Usefulness (1–5)" : "Manfaat Jadwal Tanam (1–5)"}
+                  </label>
+                  <select
+                    id="fb-r2"
+                    value={timingUsefulnessRating}
+                    onChange={(e) => setTimingUsefulnessRating(e.target.value)}
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-sm text-[#141A15] dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE]"
+                  >
+                    <option value="5">{isEn ? "5 — Very Helpful" : "5 — Sangat Membantu"}</option>
+                    <option value="4">{isEn ? "4 — Helpful" : "4 — Membantu"}</option>
+                    <option value="3">{isEn ? "3 — Fair" : "3 — Cukup"}</option>
+                    <option value="2">{isEn ? "2 — Less Relevant" : "2 — Kurang Relevan"}</option>
+                    <option value="1">{isEn ? "1 — Not Helpful" : "1 — Tidak Membantu"}</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    htmlFor="fb-r3"
+                    className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
+                  >
+                    {isEn ? "Language Ease (1–5)" : "Kemudahan Bahasa (1–5)"}
+                  </label>
+                  <select
+                    id="fb-r3"
+                    value={languageEaseRating}
+                    onChange={(e) => setLanguageEaseRating(e.target.value)}
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-sm text-[#141A15] dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE]"
+                  >
+                    <option value="5">{isEn ? "5 — Very Easy" : "5 — Sangat Mudah"}</option>
+                    <option value="4">{isEn ? "4 — Easy" : "4 — Mudah"}</option>
+                    <option value="3">{isEn ? "3 — Fair" : "3 — Cukup"}</option>
+                    <option value="2">{isEn ? "2 — Too Technical" : "2 — Terlalu Teknis"}</option>
+                    <option value="1">{isEn ? "1 — Difficult" : "1 — Sulit"}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="fb-spray"
+                    className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
+                  >
+                    {isEn ? "Spraying Impact" : "Dampak Penyemprotan"}
+                  </label>
+                  <select
+                    id="fb-spray"
+                    value={sprayOption}
+                    onChange={(e) => setSprayOption(e.target.value as SprayImpactCode)}
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-xs text-[#141A15] dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE]"
+                  >
+                    <option value="reduced_unnecessary">
+                      {sprayLabel("reduced_unnecessary")}
+                    </option>
+                    <option value="targeted_choice">{sprayLabel("targeted_choice")}</option>
+                    <option value="no_change">{sprayLabel("no_change")}</option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    htmlFor="fb-plant"
+                    className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
+                  >
+                    {isEn ? "Planting Plan Adjustment" : "Rencana Pola Tanam"}
+                  </label>
+                  <select
+                    id="fb-plant"
+                    value={plantingOption}
+                    onChange={(e) => setPlantingOption(e.target.value as PlantingChangeCode)}
+                    className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-xs text-[#141A15] dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE]"
+                  >
+                    <option value="stagger_two_waves">
+                      {plantingLabel("stagger_two_waves")}
+                    </option>
+                    <option value="shift_avoid_glut">{plantingLabel("shift_avoid_glut")}</option>
+                    <option value="keep_original">{plantingLabel("keep_original")}</option>
+                  </select>
+                </div>
+              </div>
+
               <div>
                 <label
-                  htmlFor="fb-group"
+                  htmlFor="fb-notes"
                   className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
                 >
-                  {isEn ? "Farmer Group Name" : "Nama Kelompok Tani"}
+                  {isEn ? "Qualitative Farmer Notes" : "Catatan Kualitatif Petani"}
                 </label>
-                <input
-                  id="fb-group"
-                  required
-                  type="text"
-                  value={groupName}
-                  onChange={(e) => setGroupName(e.target.value)}
-                  placeholder="e.g., Poktan Tani Makmur"
-                  className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-sm text-[#141A15] placeholder:text-[#8A958B] focus:border-[#15803D] focus:outline-none dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE] dark:placeholder:text-[#6C7A6E]"
+                <textarea
+                  id="fb-notes"
+                  rows={2}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder={
+                    isEn
+                      ? "Suggestions on local terms, field camera ergonomics, or market feedback..."
+                      : "Saran perbaikan istilah lokal, kendala kamera di lahan, atau masukan pasar..."
+                  }
+                  className="mt-1 w-full rounded-lg border border-[#D7DDD4] bg-white p-3 text-sm text-[#141A15] placeholder:text-[#8A958B] focus:border-[#15803D] focus:outline-none dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE] dark:placeholder:text-[#6C7A6E]"
                 />
               </div>
-              <div>
-                <label
-                  htmlFor="fb-region"
-                  className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
-                >
-                  {isEn ? "District / Production Hub" : "Kecamatan / Sentra"}
-                </label>
-                <input
-                  id="fb-region"
-                  required
-                  type="text"
-                  value={region}
-                  onChange={(e) => setRegion(e.target.value)}
-                  placeholder={isEn ? "e.g., Cikajang, Garut" : "Misal: Cikajang, Garut"}
-                  className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-sm text-[#141A15] placeholder:text-[#8A958B] focus:border-[#15803D] focus:outline-none dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE] dark:placeholder:text-[#6C7A6E]"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="fb-members"
-                  className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
-                >
-                  {isEn ? "Members Attended" : "Jumlah Anggota Hadir"}
-                </label>
-                <input
-                  id="fb-members"
-                  type="number"
-                  min={1}
-                  max={500}
-                  value={memberCount}
-                  onChange={(e) => setMemberCount(e.target.value)}
-                  className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 font-mono text-sm tabular-nums text-[#141A15] focus:border-[#15803D] focus:outline-none dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE]"
-                />
-              </div>
-            </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div>
-                <label
-                  htmlFor="fb-r1"
-                  className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="submit"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#15803D] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#166534] dark:bg-[#149343] dark:hover:bg-[#137337]"
                 >
-                  {isEn ? "Diagnosis Clarity (1–5)" : "Kejelasan Diagnosis (1–5)"}
-                </label>
-                <select
-                  id="fb-r1"
-                  value={diagnosisClarityRating}
-                  onChange={(e) => setDiagnosisClarityRating(e.target.value)}
-                  className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-sm text-[#141A15] dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE]"
-                >
-                  <option value="5">{isEn ? "5 — Very Clear" : "5 — Sangat Jelas"}</option>
-                  <option value="4">{isEn ? "4 — Clear" : "4 — Jelas"}</option>
-                  <option value="3">{isEn ? "3 — Fair" : "3 — Cukup"}</option>
-                  <option value="2">{isEn ? "2 — Unclear" : "2 — Kurang Jelas"}</option>
-                  <option value="1">{isEn ? "1 — Confusing" : "1 — Sulit Dipahami"}</option>
-                </select>
+                  <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+                  <span>
+                    {isEn
+                      ? "Save Farmer Group Feedback"
+                      : "Simpan Umpan Balik Kelompok Tani"}
+                  </span>
+                </button>
+                {feedbackSavedNotice && (
+                  <span className="text-xs font-medium text-[#15803D] dark:text-[#4ADE80]">
+                    {isEn
+                      ? "Pilot feedback report saved on device."
+                      : "Laporan uji coba tersimpan di perangkat."}
+                  </span>
+                )}
               </div>
-              <div>
-                <label
-                  htmlFor="fb-r2"
-                  className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
-                >
-                  {isEn ? "Timing Usefulness (1–5)" : "Manfaat Jadwal Tanam (1–5)"}
-                </label>
-                <select
-                  id="fb-r2"
-                  value={timingUsefulnessRating}
-                  onChange={(e) => setTimingUsefulnessRating(e.target.value)}
-                  className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-sm text-[#141A15] dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE]"
-                >
-                  <option value="5">{isEn ? "5 — Very Helpful" : "5 — Sangat Membantu"}</option>
-                  <option value="4">{isEn ? "4 — Helpful" : "4 — Membantu"}</option>
-                  <option value="3">{isEn ? "3 — Fair" : "3 — Cukup"}</option>
-                  <option value="2">{isEn ? "2 — Less Relevant" : "2 — Kurang Relevan"}</option>
-                  <option value="1">{isEn ? "1 — Not Helpful" : "1 — Tidak Membantu"}</option>
-                </select>
-              </div>
-              <div>
-                <label
-                  htmlFor="fb-r3"
-                  className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
-                >
-                  {isEn ? "Language Ease (1–5)" : "Kemudahan Bahasa (1–5)"}
-                </label>
-                <select
-                  id="fb-r3"
-                  value={languageEaseRating}
-                  onChange={(e) => setLanguageEaseRating(e.target.value)}
-                  className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-sm text-[#141A15] dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE]"
-                >
-                  <option value="5">{isEn ? "5 — Very Easy" : "5 — Sangat Mudah"}</option>
-                  <option value="4">{isEn ? "4 — Easy" : "4 — Mudah"}</option>
-                  <option value="3">{isEn ? "3 — Fair" : "3 — Cukup"}</option>
-                  <option value="2">{isEn ? "2 — Too Technical" : "2 — Terlalu Teknis"}</option>
-                  <option value="1">{isEn ? "1 — Difficult" : "1 — Sulit"}</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="fb-spray"
-                  className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
-                >
-                  {isEn ? "Spraying Impact" : "Dampak Penyemprotan"}
-                </label>
-                <select
-                  id="fb-spray"
-                  value={sprayOption}
-                  onChange={(e) => setSprayOption(e.target.value as SprayImpactCode)}
-                  className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-xs text-[#141A15] dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE]"
-                >
-                  <option value="reduced_unnecessary">
-                    {sprayLabel("reduced_unnecessary")}
-                  </option>
-                  <option value="targeted_choice">{sprayLabel("targeted_choice")}</option>
-                  <option value="no_change">{sprayLabel("no_change")}</option>
-                </select>
-              </div>
-              <div>
-                <label
-                  htmlFor="fb-plant"
-                  className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
-                >
-                  {isEn ? "Planting Plan Adjustment" : "Rencana Pola Tanam"}
-                </label>
-                <select
-                  id="fb-plant"
-                  value={plantingOption}
-                  onChange={(e) => setPlantingOption(e.target.value as PlantingChangeCode)}
-                  className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-xs text-[#141A15] dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE]"
-                >
-                  <option value="stagger_two_waves">
-                    {plantingLabel("stagger_two_waves")}
-                  </option>
-                  <option value="shift_avoid_glut">{plantingLabel("shift_avoid_glut")}</option>
-                  <option value="keep_original">{plantingLabel("keep_original")}</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="fb-notes"
-                className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
-              >
-                {isEn ? "Qualitative Farmer Notes" : "Catatan Kualitatif Petani"}
-              </label>
-              <textarea
-                id="fb-notes"
-                rows={2}
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder={
-                  isEn
-                    ? "Suggestions on local terms, field camera ergonomics, or market feedback..."
-                    : "Saran perbaikan istilah lokal, kendala kamera di lahan, atau masukan pasar..."
-                }
-                className="mt-1 w-full rounded-lg border border-[#D7DDD4] bg-white p-3 text-sm text-[#141A15] placeholder:text-[#8A958B] focus:border-[#15803D] focus:outline-none dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE] dark:placeholder:text-[#6C7A6E]"
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <button
-                type="submit"
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#15803D] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#166534] dark:bg-[#149343] dark:hover:bg-[#137337]"
-              >
-                <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
-                <span>
-                  {isEn
-                    ? "Save Farmer Group Feedback"
-                    : "Simpan Umpan Balik Kelompok Tani"}
-                </span>
-              </button>
-              {feedbackSavedNotice && (
-                <span className="text-xs font-medium text-[#15803D] dark:text-[#4ADE80]">
-                  {isEn
-                    ? "Pilot feedback report saved on device."
-                    : "Laporan uji coba tersimpan di perangkat."}
-                </span>
-              )}
-            </div>
-          </form>
+            </form>
           ) : (
             <div className="mt-4 rounded-lg border border-dashed border-[#D7DDD4] bg-[#F8F9F7] p-4 text-xs text-[#465148] dark:border-[#2E3C30] dark:bg-[#1B241C] dark:text-[#B8C4BA]">
               <div className="flex items-start gap-2.5">

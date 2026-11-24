@@ -45,7 +45,7 @@ export function LandingView({
   const rawOrigin =
     typeof window !== "undefined"
       ? window.location.origin
-      : "https://smartchilli.app";
+      : "https://smartchili.app";
   const isLocal0000 =
     typeof window !== "undefined" &&
     (window.location.hostname === "0.0.0.0" ||
@@ -131,8 +131,8 @@ export function LandingView({
           <div className="space-y-4">
             <p className="text-xs font-medium text-[#576359] dark:text-[#98A69A]">
               {isEn
-                ? "SmartChilli · Chili Field Decision Support"
-                : "SmartChilli · Asisten Lapangan Petani Cabai"}
+                ? "SmartChili · Chili Field Decision Support"
+                : "SmartChili · Asisten Lapangan Petani Cabai"}
             </p>
 
             <h1
@@ -784,7 +784,7 @@ export function LandingView({
               {inlineQrSrc ? (
                 <img
                   src={inlineQrSrc}
-                  alt="QR Code for SmartChilli App"
+                  alt="QR Code for SmartChili App"
                   className="h-44 w-44 rounded-xl bg-white p-1"
                 />
               ) : (
@@ -826,8 +826,8 @@ export function LandingView({
               </h2>
               <p className="max-w-2xl text-sm leading-relaxed text-[#465148] dark:text-[#B8C4BA]">
                 {isEn
-                  ? "Use SmartChilli directly in your field without downloading from app stores. It caches offline diagnostic tools, reminders, and price forecasts directly onto your device."
-                  : "Gunakan SmartChilli langsung di kebun tanpa perlu mengunduh dari app store. Aplikasi otomatis menyimpan diagnosis luring, pengingat pupuk, dan prakiraan harga di perangkat Anda."}
+                  ? "Use SmartChili directly in your field without downloading from app stores. It caches offline diagnostic tools, reminders, and price forecasts directly onto your device."
+                  : "Gunakan SmartChili langsung di kebun tanpa perlu mengunduh dari app store. Aplikasi otomatis menyimpan diagnosis luring, pengingat pupuk, dan prakiraan harga di perangkat Anda."}
               </p>
             </div>
 

@@ -278,12 +278,12 @@ export function PlantingRecordsView({
         onToggleNotifOptIn(true);
         const top = dueOrUpcomingAlerts[0];
         sendBrowserReminderNotification(
-          isEn ? "SmartChilli Notifications Active" : "Notifikasi SmartChilli Aktif",
+          isEn ? "SmartChili Notifications Active" : "Notifikasi SmartChili Aktif",
           top
             ? `${top.blockName}: ${top.milestone.title} (${formatDueLabel(top.dueInDays, language)})`
             : isEn
-            ? "You will receive reminders for chili fertilization cycles and harvest windows."
-            : "Anda akan menerima pengingat siklus pemupukan dan periode panen cabai."
+              ? "You will receive reminders for chili fertilization cycles and harvest windows."
+              : "Anda akan menerima pengingat siklus pemupukan dan periode panen cabai."
         );
         setNotifFeedback(
           isEn ? "Device notifications enabled." : "Notifikasi perangkat aktif."
@@ -313,13 +313,13 @@ export function PlantingRecordsView({
           ? `Reminder · ${top.blockName}`
           : `Pengingat ${top.blockName}`
         : isEn
-        ? "SmartChilli Schedule Reminder"
-        : "Pengingat Jadwal SmartChilli",
+          ? "SmartChili Schedule Reminder"
+          : "Pengingat Jadwal SmartChili",
       top
         ? `${top.milestone.title} — ${formatDueLabel(top.dueInDays, language)}`
         : isEn
-        ? "Sample fertilization and harvest reminder from your planting log."
-        : "Contoh pengingat pemupukan dan panen dari catatan tanam Anda."
+          ? "Sample fertilization and harvest reminder from your planting log."
+          : "Contoh pengingat pemupukan dan panen dari catatan tanam Anda."
     );
     setNotifFeedback(
       sent
@@ -327,8 +327,8 @@ export function PlantingRecordsView({
           ? "Test reminder notification sent to browser."
           : "Notifikasi pengingat dikirim ke peramban."
         : isEn
-        ? "Enable browser notification permission first to test system alerts."
-        : "Aktifkan izin notifikasi peramban terlebih dahulu untuk uji notifikasi sistem."
+          ? "Enable browser notification permission first to test system alerts."
+          : "Aktifkan izin notifikasi peramban terlebih dahulu untuk uji notifikasi sistem."
     );
   };
 
@@ -447,8 +447,8 @@ export function PlantingRecordsView({
                       ? "Add at least one planting record or fertilizer log to export"
                       : "Tambahkan minimal satu catatan tanam atau pupuk untuk mengekspor"
                     : isEn
-                    ? "Download planting records and fertilizer logs as CSV"
-                    : "Unduh seluruh catatan tanam dan riwayat pupuk dalam format CSV"
+                      ? "Download planting records and fertilizer logs as CSV"
+                      : "Unduh seluruh catatan tanam dan riwayat pupuk dalam format CSV"
                 }
                 className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D7DDD4] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#141A15] transition-colors hover:border-[#15803D] hover:bg-[#F0FDF4] hover:text-[#15803D] disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap shrink-0 dark:border-[#2E3C30] dark:bg-[#131914] dark:text-[#EDF2EE] dark:hover:border-[#4ADE80] dark:hover:bg-[#1B291E] dark:hover:text-[#4ADE80]"
               >
@@ -561,11 +561,10 @@ export function PlantingRecordsView({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveSection(sec.id)}
-                  className={`inline-flex min-h-[42px] items-center gap-2.5 rounded-lg px-3.5 py-2 text-left text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] lg:w-full ${
-                    isActive
+                  className={`inline-flex min-h-[42px] items-center gap-2.5 rounded-lg px-3.5 py-2 text-left text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] lg:w-full ${isActive
                       ? "bg-[#F0FDF4] text-[#15803D] dark:bg-[#0B1C16] dark:text-[#4ADE80]"
                       : "text-[#465148] hover:bg-[#F8F9F7] hover:text-[#141A15] dark:text-[#B8C4BA] dark:hover:bg-[#182019] dark:hover:text-[#EDF2EE]"
-                  }`}
+                    }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{sec.label}</span>
@@ -677,520 +676,516 @@ export function PlantingRecordsView({
           {/* Plots, Growth Timelines & AI Planning Section */}
           {activeSection === "plots" && (
             <div id="section-plots" className="space-y-6">
-          <div className="flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
-            <div>
-              <h2 className="font-display text-lg font-bold tracking-tight text-[#141A15] dark:text-[#EDF2EE]">
-                {isEn
-                  ? "Planting Plots, Growth Timelines & AI Insights"
-                  : "Blok Tanam, Linimasa Pertumbuhan & Wawasan AI"}
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-[#576359] dark:text-[#98A69A] sm:text-sm">
-                {isEn
-                  ? "Add or manage field blocks, inspect growth stages and active milestones, and run next-cycle AI planting insights."
-                  : "Tambah atau kelola blok kebun, pantau fase pertumbuhan dan tonggak jadwal aktif, serta jalankan wawasan AI siklus berikutnya."}
-              </p>
-            </div>
-
-            {records.length > 0 && (
-              <div
-                role="tablist"
-                aria-label={
-                  isEn ? "Growth timeline views" : "Tampilan linimasa pertumbuhan"
-                }
-                className="inline-flex max-w-full self-start items-center gap-1 overflow-x-auto rounded-xl border border-[#E2E6DF] bg-[#F2F4F0] p-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden dark:border-[#263228] dark:bg-[#0F1410]"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={growthTimelineTab === "gantt"}
-                  onClick={() => setGrowthTimelineTab("gantt")}
-                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                    growthTimelineTab === "gantt"
-                      ? "bg-white text-[#15803D] shadow-xs dark:bg-[#182019] dark:text-[#4ADE80]"
-                      : "text-[#576359] hover:text-[#141A15] dark:text-[#98A69A] dark:hover:text-[#EDF2EE]"
-                  }`}
-                >
-                  <BarChart3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>
-                    {isEn ? "Growth Stage Timeline" : "Linimasa Pertumbuhan"}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={growthTimelineTab === "milestones"}
-                  onClick={() => setGrowthTimelineTab("milestones")}
-                  className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                    growthTimelineTab === "milestones"
-                      ? "bg-white text-[#15803D] shadow-xs dark:bg-[#182019] dark:text-[#4ADE80]"
-                      : "text-[#576359] hover:text-[#141A15] dark:text-[#98A69A] dark:hover:text-[#EDF2EE]"
-                  }`}
-                >
-                  <Flag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>
-                    {isEn ? "Active Block Milestones" : "Tonggak Blok Aktif"}
-                  </span>
-                </button>
-              </div>
-            )}
-          </div>
-
-          {records.length > 0 &&
-            (growthTimelineTab === "gantt" ? (
-              <PlantingGanttChart language={language} records={records} />
-            ) : (
-              <MilestoneTimelineCard
-                language={language}
-                records={records}
-                selectedRecordId={activeDetailId}
-                readOnly={isReadOnlyPlots}
-                onToggleMilestone={onToggleMilestone}
-              />
-            ))}
-
-          <PlantingAiInsightsCard
-            language={language}
-            records={records}
-            fertilizerApplications={fertilizerApplications}
-            scanHistory={scanHistory}
-            isOffline={isOffline}
-            canRunInsights={canRunInsights}
-            canWritePlantings={canWritePlantings}
-            onLogInference={(entry) => onLogInference?.(entry)}
-            onScheduleNextCycle={onAddRecord}
-          />
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-            {/* Left Column: Add Planting Record + Browser Notification Settings */}
-            <div className="min-w-0 space-y-6 lg:col-span-5">
-          {canWritePlantings ? (
-          <div className="rounded-xl border border-[#E2E6DF] bg-white p-5 dark:border-[#263228] dark:bg-[#151C16] sm:p-6">
-            <h2 className="font-display text-base font-semibold text-[#141A15] dark:text-[#EDF2EE]">
-              {isEn ? "Add New Planting Record" : "Tambah Catatan Tanam Baru"}
-            </h2>
-            <p className="mt-1 text-xs text-[#576359] dark:text-[#98A69A]">
-              {isEn
-                ? "Fertilization and harvest schedules are calculated automatically from the planting date on your phone."
-                : "Jadwal pemupukan dan panen dihitung otomatis dari tanggal tanam di ponsel Anda."}
-            </p>
-
-            <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
-              <div>
-                <label
-                  htmlFor="plant-block"
-                  className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
-                >
-                  {isEn ? "Plot / Block Name" : "Nama Blok / Lahan"}
-                </label>
-                <input
-                  id="plant-block"
-                  type="text"
-                  required
-                  value={blockName}
-                  onChange={(e) => setBlockName(e.target.value)}
-                  placeholder={isEn ? "e.g., Block A – Upper Plot" : "Misal: Blok A – Kebun Atas"}
-                  className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-sm text-[#141A15] placeholder:text-[#8A958B] focus:border-[#15803D] focus:outline-none dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE] dark:placeholder:text-[#6C7A6E]"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
                 <div>
-                  <label
-                    htmlFor="plant-variety"
-                    className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
-                  >
-                    {isEn ? "Chili Variety" : "Jenis Cabai"}
-                  </label>
-                  <select
-                    id="plant-variety"
-                    value={varietyId}
-                    onChange={(e) => setVarietyId(e.target.value as ChiliVarietyId)}
-                    className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-xs font-medium text-[#141A15] focus:border-[#15803D] focus:outline-none dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE]"
-                  >
-                    <option value="cmk">{getVarietyLocalized("cmk", language).name}</option>
-                    <option value="crm">{getVarietyLocalized("crm", language).name}</option>
-                    <option value="cmb">{getVarietyLocalized("cmb", language).name}</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="plant-date"
-                    className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
-                  >
-                    {isEn ? "Transplanting Date" : "Tanggal Tanam"}
-                  </label>
-                  <input
-                    id="plant-date"
-                    type="date"
-                    required
-                    value={plantedDate}
-                    onChange={(e) => setPlantedDate(e.target.value)}
-                    className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 font-mono text-xs text-[#141A15] focus:border-[#15803D] focus:outline-none dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE]"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="plant-area"
-                    className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
-                  >
+                  <h2 className="font-display text-lg font-bold tracking-tight text-[#141A15] dark:text-[#EDF2EE]">
                     {isEn
-                      ? "Plant Count / Area (optional)"
-                      : "Populasi / Luas (opsional)"}
-                  </label>
-                  <input
-                    id="plant-area"
-                    type="text"
-                    value={areaNote}
-                    onChange={(e) => setAreaNote(e.target.value)}
-                    placeholder={
-                      isEn ? "e.g., 1,500 plants / 2,000 sqm" : "Misal: 1.500 btg / 2.000 m²"
-                    }
-                    className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-sm text-[#141A15] placeholder:text-[#8A958B] focus:border-[#15803D] focus:outline-none dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE] dark:placeholder:text-[#6C7A6E]"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="plant-expected-kg"
-                    className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
-                  >
-                    {isEn ? "Target Harvest kg (opt.)" : "Target Panen kg (ops.)"}
-                  </label>
-                  <input
-                    id="plant-expected-kg"
-                    type="number"
-                    min="0"
-                    step="any"
-                    value={expectedHarvestInput}
-                    onChange={(e) => setExpectedHarvestInput(e.target.value)}
-                    placeholder={isEn ? "e.g., 550" : "Misal: 550"}
-                    className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 font-mono text-sm tabular-nums text-[#141A15] placeholder:text-[#8A958B] focus:border-[#15803D] focus:outline-none dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE] dark:placeholder:text-[#6C7A6E]"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-[#15803D] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#166534] dark:bg-[#149343] dark:hover:bg-[#137337]"
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>
-                  {isEn
-                    ? "Save Record & Activate Reminders"
-                    : "Simpan Catatan & Aktifkan Pengingat"}
-                </span>
-              </button>
-            </form>
-
-            {/* Quick presets to test fertilization and harvest notifications */}
-            <div className="mt-5 border-t border-[#ECEFE9] pt-4 dark:border-[#222D24]">
-              <p className="text-xs font-medium text-[#465148] dark:text-[#B8C4BA]">
-                {isEn
-                  ? "Quick-test alerts with sample planting records:"
-                  : "Uji cepat notifikasi dengan contoh catatan tanam:"}
-              </p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    addQuickPreset(
-                      14,
-                      isEn
-                        ? "East Plot (14 DAT Feed Test)"
-                        : "Blok Timur (Uji Pupuk 14 HST)",
-                      "cmk"
-                    )
-                  }
-                  className="min-h-[36px] rounded-lg border border-[#D7DDD4] bg-[#F8F9F7] px-3 py-1.5 text-left text-xs font-medium text-[#2D382F] hover:border-[#15803D] hover:bg-[#F0FDF4] dark:border-[#2E3C30] dark:bg-[#182019] dark:text-[#D5DFD6] dark:hover:border-[#4ADE80] dark:hover:bg-[#1B291E]"
-                >
-                  {isEn
-                    ? "+ Sample: Feed Due (14 DAT)"
-                    : "+ Contoh: Siap Pupuk (14 HST)"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    addQuickPreset(
-                      75,
-                      isEn
-                        ? "West Plot (75 DAT Harvest Test)"
-                        : "Blok Barat (Uji Panen 75 HST)",
-                      "crm"
-                    )
-                  }
-                  className="min-h-[36px] rounded-lg border border-[#D7DDD4] bg-[#F8F9F7] px-3 py-1.5 text-left text-xs font-medium text-[#2D382F] hover:border-[#15803D] hover:bg-[#F0FDF4] dark:border-[#2E3C30] dark:bg-[#182019] dark:text-[#D5DFD6] dark:hover:border-[#4ADE80] dark:hover:bg-[#1B291E]"
-                >
-                  {isEn
-                    ? "+ Sample: Harvest Near (75 DAT)"
-                    : "+ Contoh: Masuk Panen (75 HST)"}
-                </button>
-              </div>
-            </div>
-          </div>
-          ) : (
-            <div className="rounded-xl border border-dashed border-[#D7DDD4] bg-white p-5 text-xs text-[#465148] dark:border-[#2E3C30] dark:bg-[#151C16] dark:text-[#B8C4BA] sm:p-6">
-              <div className="flex items-start gap-2.5">
-                <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#576359] dark:text-[#98A69A]" aria-hidden="true" />
-                <div>
-                  <h2 className="font-display text-sm font-semibold text-[#141A15] dark:text-[#EDF2EE]">
-                    {isEn ? "Adding New Plots Disabled" : "Penambahan Blok Tanam Dibatasi"}
+                      ? "Planting Plots, Growth Timelines & AI Insights"
+                      : "Blok Tanam, Linimasa Pertumbuhan & Wawasan AI"}
                   </h2>
-                  <p className="mt-1 leading-relaxed">
+                  <p className="mt-1 text-xs leading-relaxed text-[#576359] dark:text-[#98A69A] sm:text-sm">
                     {isEn
-                      ? "Your role can browse plot milestones, export CSV data, and review yield progress, while creating or modifying planting records requires Farmer, Agronomist, or Admin access."
-                      : "Peran Anda dapat meninjau tonggak blok, mengekspor CSV, dan melihat progres panen, sedangkan pembuatan atau pengubahan catatan memerlukan akses Petani, Agronomis, atau Admin."}
+                      ? "Add or manage field blocks, inspect growth stages and active milestones, and run next-cycle AI planting insights."
+                      : "Tambah atau kelola blok kebun, pantau fase pertumbuhan dan tonggak jadwal aktif, serta jalankan wawasan AI siklus berikutnya."}
                   </p>
                 </div>
-              </div>
-            </div>
-          )}
 
-          {/* Browser / Device Notification Preferences */}
-          {canManageNotifs && (
-          <div className="rounded-xl border border-[#E2E6DF] bg-white p-5 dark:border-[#263228] dark:bg-[#151C16] sm:p-6">
-            <div className="flex items-center gap-2">
-              <BellRing className="h-4 w-4 text-[#15803D] dark:text-[#4ADE80]" aria-hidden="true" />
-              <h2 className="font-display text-base font-semibold text-[#141A15] dark:text-[#EDF2EE]">
-                {isEn ? "Device Notifications" : "Notifikasi Perangkat"}
-              </h2>
-            </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#576359] dark:text-[#98A69A]">
-              {isEn
-                ? "Reminders always stay visible at the top of the app even offline. You can also enable browser notifications while the app is open."
-                : "Pengingat selalu tampil di bagian atas aplikasi meski tanpa sinyal. Anda juga dapat mengaktifkan notifikasi peramban agar muncul saat aplikasi dibuka."}
-            </p>
-
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleEnableBrowserNotif}
-                className="min-h-[38px] rounded-lg border border-[#D7DDD4] bg-[#F8F9F7] px-3.5 py-1.5 text-xs font-semibold text-[#141A15] hover:bg-[#ECEFE9] dark:border-[#2E3C30] dark:bg-[#182019] dark:text-[#EDF2EE] dark:hover:bg-[#202B22]"
-              >
-                {browserPermission === "granted" && notifOptIn
-                  ? isEn
-                    ? "Notifications Enabled"
-                    : "Izin Notifikasi Aktif"
-                  : isEn
-                  ? "Enable Browser Notifications"
-                  : "Aktifkan Notifikasi Peramban"}
-              </button>
-
-              {browserPermission === "granted" && (
-                <button
-                  type="button"
-                  onClick={handleTestNotification}
-                  className="min-h-[38px] rounded-lg border border-[#D7DDD4] bg-white px-3 py-1.5 text-xs font-medium text-[#465148] hover:text-[#141A15] dark:border-[#2E3C30] dark:bg-[#0E120E] dark:text-[#B8C4BA] dark:hover:text-[#EDF2EE]"
-                >
-                  {isEn ? "Send Test Alert" : "Kirim Uji Notifikasi"}
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setActiveSection("fertilization")}
-                className="min-h-[38px] rounded-lg border border-[#D7DDD4] bg-white px-3 py-1.5 text-xs font-medium text-[#15803D] hover:bg-[#F0FDF4] dark:border-[#2E3C30] dark:bg-[#0E120E] dark:text-[#4ADE80] dark:hover:bg-[#1B291E]"
-              >
-                {isEn
-                  ? `Recurring Fertilizer Cadence (${formatCadenceLabel(recurringSettings.cadence, language)})`
-                  : `Interval Pengingat Pupuk (${formatCadenceLabel(recurringSettings.cadence, language)})`}
-              </button>
-            </div>
-
-            {notifFeedback && (
-              <p className="mt-2.5 text-xs text-[#15803D] dark:text-[#4ADE80]">{notifFeedback}</p>
-            )}
-          </div>
-          )}
-        </div>
-
-        {/* Right Column: Saved Planting Blocks & Full Milestone Checklist */}
-        <div className="min-w-0 space-y-6 lg:col-span-7">
-
-          {/* Saved Planting Blocks & Full Milestone Checklist */}
-          <div className="rounded-xl border border-[#E2E6DF] bg-white p-5 dark:border-[#263228] dark:bg-[#151C16] sm:p-6">
-            <h2 className="font-display text-base font-semibold text-[#141A15] dark:text-[#EDF2EE]">
-              {isEn
-                ? `Planting Blocks & ${dayUnit} Milestones`
-                : `Daftar Blok Tanam & Siklus ${dayUnit}`}
-            </h2>
-
-            {records.length === 0 ? (
-              <div className="mt-4 flex flex-col items-start gap-3 rounded-lg border border-dashed border-[#D7DDD4] bg-[#F8F9F7] p-4 dark:border-[#2E3C30] dark:bg-[#1B241C]">
-                <p className="text-sm text-[#576359] dark:text-[#98A69A]">
-                  {isEn
-                    ? "No planting plots saved on this device yet."
-                    : "Belum ada blok tanam tersimpan di perangkat ini."}
-                </p>
-                {onLoadDemoData && canWritePlantings && (
-                  <button
-                    type="button"
-                    onClick={handleLoadDemo}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#15803D] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#166534] dark:bg-[#149343] dark:hover:bg-[#137337]"
+                {records.length > 0 && (
+                  <div
+                    role="tablist"
+                    aria-label={
+                      isEn ? "Growth timeline views" : "Tampilan linimasa pertumbuhan"
+                    }
+                    className="inline-flex max-w-full self-start items-center gap-1 overflow-x-auto rounded-xl border border-[#E2E6DF] bg-[#F2F4F0] p-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden dark:border-[#263228] dark:bg-[#0F1410]"
                   >
-                    <Database className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>
-                      {isEn
-                        ? "Load Demo Dataset (5 Plots & 8 Fertilizer Logs)"
-                        : "Muat Dataset Demo (5 Blok & 8 Log Pupuk)"}
-                    </span>
-                  </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={growthTimelineTab === "gantt"}
+                      onClick={() => setGrowthTimelineTab("gantt")}
+                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${growthTimelineTab === "gantt"
+                          ? "bg-white text-[#15803D] shadow-xs dark:bg-[#182019] dark:text-[#4ADE80]"
+                          : "text-[#576359] hover:text-[#141A15] dark:text-[#98A69A] dark:hover:text-[#EDF2EE]"
+                        }`}
+                    >
+                      <BarChart3 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>
+                        {isEn ? "Growth Stage Timeline" : "Linimasa Pertumbuhan"}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={growthTimelineTab === "milestones"}
+                      onClick={() => setGrowthTimelineTab("milestones")}
+                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${growthTimelineTab === "milestones"
+                          ? "bg-white text-[#15803D] shadow-xs dark:bg-[#182019] dark:text-[#4ADE80]"
+                          : "text-[#576359] hover:text-[#141A15] dark:text-[#98A69A] dark:hover:text-[#EDF2EE]"
+                        }`}
+                    >
+                      <Flag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>
+                        {isEn ? "Active Block Milestones" : "Tonggak Blok Aktif"}
+                      </span>
+                    </button>
+                  </div>
                 )}
               </div>
-            ) : (
-              <div className="mt-4 space-y-5">
-                {records.map((rec) => {
-                  const hst = computeHst(rec.plantedDate);
-                  const variety = getVarietyLocalized(rec.varietyId, language);
-                  const milestones = getMilestonesForVariety(rec.varietyId, language);
-                  const harvestTarget = rec.varietyId === "crm" ? 80 : 75;
-                  const progressPct = Math.max(
-                    0,
-                    Math.min(100, Math.round((hst / harvestTarget) * 100))
-                  );
 
-                  return (
-                    <div
-                      key={rec.id}
-                      className="rounded-lg border border-[#E2E6DF] bg-[#F8F9F7] p-4 dark:border-[#263228] dark:bg-[#1B241C]"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-2">
+              {records.length > 0 &&
+                (growthTimelineTab === "gantt" ? (
+                  <PlantingGanttChart language={language} records={records} />
+                ) : (
+                  <MilestoneTimelineCard
+                    language={language}
+                    records={records}
+                    selectedRecordId={activeDetailId}
+                    readOnly={isReadOnlyPlots}
+                    onToggleMilestone={onToggleMilestone}
+                  />
+                ))}
+
+              <PlantingAiInsightsCard
+                language={language}
+                records={records}
+                fertilizerApplications={fertilizerApplications}
+                scanHistory={scanHistory}
+                isOffline={isOffline}
+                canRunInsights={canRunInsights}
+                canWritePlantings={canWritePlantings}
+                onLogInference={(entry) => onLogInference?.(entry)}
+                onScheduleNextCycle={onAddRecord}
+              />
+
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+                {/* Left Column: Add Planting Record + Browser Notification Settings */}
+                <div className="min-w-0 space-y-6 lg:col-span-5">
+                  {canWritePlantings ? (
+                    <div className="rounded-xl border border-[#E2E6DF] bg-white p-5 dark:border-[#263228] dark:bg-[#151C16] sm:p-6">
+                      <h2 className="font-display text-base font-semibold text-[#141A15] dark:text-[#EDF2EE]">
+                        {isEn ? "Add New Planting Record" : "Tambah Catatan Tanam Baru"}
+                      </h2>
+                      <p className="mt-1 text-xs text-[#576359] dark:text-[#98A69A]">
+                        {isEn
+                          ? "Fertilization and harvest schedules are calculated automatically from the planting date on your phone."
+                          : "Jadwal pemupukan dan panen dihitung otomatis dari tanggal tanam di ponsel Anda."}
+                      </p>
+
+                      <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
                         <div>
-                          <h3 className="font-display text-sm font-bold text-[#141A15] dark:text-[#EDF2EE]">
-                            {rec.blockName}
-                          </h3>
-                          <p className="mt-0.5 text-xs text-[#576359] dark:text-[#98A69A]">
-                            {variety.name} · {rec.areaNote} ·{" "}
-                            {isEn ? `Planted ${rec.plantedDate}` : `Tanam ${rec.plantedDate}`}
-                            {rec.expectedHarvestKg ? (
-                              <>
-                                {" "}·{" "}
-                                <span className="font-mono tabular-nums">
-                                  {rec.actualHarvestKg !== undefined
-                                    ? `${rec.actualHarvestKg}/${rec.expectedHarvestKg} kg`
-                                    : `${isEn ? "Target" : "Target"} ${rec.expectedHarvestKg} kg`}
-                                </span>
-                              </>
-                            ) : null}
-                          </p>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-semibold tabular-nums text-[#15803D] dark:text-[#4ADE80]">
-                            {hst >= 0
-                              ? isEn
-                                ? `Day ${hst} (${dayUnit})`
-                                : `HST ke-${hst}`
-                              : isEn
-                              ? `Starts in ${Math.abs(hst)} days`
-                              : `Mulai ${Math.abs(hst)} hari lagi`}
-                          </span>
-                          {canPrintQr && (
-                            <button
-                              type="button"
-                              aria-label={
-                                isEn ? `QR sign for ${rec.blockName}` : `Kode QR untuk ${rec.blockName}`
-                              }
-                              title={isEn ? "Generate & print block QR sign" : "Buat & cetak papan QR blok"}
-                              onClick={() =>
-                                setQrModalState({
-                                  open: true,
-                                  recordId: rec.id,
-                                  batchMode: false,
-                                })
-                              }
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#576359] hover:bg-[#F0FDF4] hover:text-[#15803D] dark:text-[#98A69A] dark:hover:bg-[#0C1D16] dark:hover:text-[#4ADE80]"
-                            >
-                              <QrCode className="h-4 w-4" aria-hidden="true" />
-                            </button>
-                          )}
-                          {canDeletePlantings && (
-                            <button
-                              type="button"
-                              aria-label={
-                                isEn ? `Delete record ${rec.blockName}` : `Hapus catatan ${rec.blockName}`
-                              }
-                              onClick={() => onDeleteRecord(rec.id)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#576359] hover:bg-[#FEF2F2] hover:text-[#B91C1C] dark:text-[#98A69A] dark:hover:bg-[#3B0A0A]/50 dark:hover:text-red-300"
-                            >
-                              <Trash2 className="h-4 w-4" aria-hidden="true" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Simple progress toward harvest */}
-                      <div className="mt-3">
-                        <div className="flex items-center justify-between text-[11px] text-[#576359] dark:text-[#98A69A]">
-                          <span>
-                            {isEn
-                              ? `Progress toward first harvest (${harvestTarget} ${dayUnit})`
-                              : `Perkembangan menuju panen awal (${harvestTarget} ${dayUnit})`}
-                          </span>
-                          <span className="font-mono tabular-nums">{progressPct}%</span>
-                        </div>
-                        <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#E2E6DF] dark:bg-[#263228]">
-                          <div
-                            className="h-full bg-[#15803D] transition-all dark:bg-[#4ADE80]"
-                            style={{ width: `${progressPct}%` }}
+                          <label
+                            htmlFor="plant-block"
+                            className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
+                          >
+                            {isEn ? "Plot / Block Name" : "Nama Blok / Lahan"}
+                          </label>
+                          <input
+                            id="plant-block"
+                            type="text"
+                            required
+                            value={blockName}
+                            onChange={(e) => setBlockName(e.target.value)}
+                            placeholder={isEn ? "e.g., Block A – Upper Plot" : "Misal: Blok A – Kebun Atas"}
+                            className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-sm text-[#141A15] placeholder:text-[#8A958B] focus:border-[#15803D] focus:outline-none dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE] dark:placeholder:text-[#6C7A6E]"
                           />
                         </div>
+
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          <div>
+                            <label
+                              htmlFor="plant-variety"
+                              className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
+                            >
+                              {isEn ? "Chili Variety" : "Jenis Cabai"}
+                            </label>
+                            <select
+                              id="plant-variety"
+                              value={varietyId}
+                              onChange={(e) => setVarietyId(e.target.value as ChiliVarietyId)}
+                              className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-xs font-medium text-[#141A15] focus:border-[#15803D] focus:outline-none dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE]"
+                            >
+                              <option value="cmk">{getVarietyLocalized("cmk", language).name}</option>
+                              <option value="crm">{getVarietyLocalized("crm", language).name}</option>
+                              <option value="cmb">{getVarietyLocalized("cmb", language).name}</option>
+                            </select>
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="plant-date"
+                              className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
+                            >
+                              {isEn ? "Transplanting Date" : "Tanggal Tanam"}
+                            </label>
+                            <input
+                              id="plant-date"
+                              type="date"
+                              required
+                              value={plantedDate}
+                              onChange={(e) => setPlantedDate(e.target.value)}
+                              className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 font-mono text-xs text-[#141A15] focus:border-[#15803D] focus:outline-none dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE]"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          <div>
+                            <label
+                              htmlFor="plant-area"
+                              className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
+                            >
+                              {isEn
+                                ? "Plant Count / Area (optional)"
+                                : "Populasi / Luas (opsional)"}
+                            </label>
+                            <input
+                              id="plant-area"
+                              type="text"
+                              value={areaNote}
+                              onChange={(e) => setAreaNote(e.target.value)}
+                              placeholder={
+                                isEn ? "e.g., 1,500 plants / 2,000 sqm" : "Misal: 1.500 btg / 2.000 m²"
+                              }
+                              className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 text-sm text-[#141A15] placeholder:text-[#8A958B] focus:border-[#15803D] focus:outline-none dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE] dark:placeholder:text-[#6C7A6E]"
+                            />
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="plant-expected-kg"
+                              className="block text-xs font-medium text-[#465148] dark:text-[#B8C4BA]"
+                            >
+                              {isEn ? "Target Harvest kg (opt.)" : "Target Panen kg (ops.)"}
+                            </label>
+                            <input
+                              id="plant-expected-kg"
+                              type="number"
+                              min="0"
+                              step="any"
+                              value={expectedHarvestInput}
+                              onChange={(e) => setExpectedHarvestInput(e.target.value)}
+                              placeholder={isEn ? "e.g., 550" : "Misal: 550"}
+                              className="mt-1 min-h-[40px] w-full rounded-lg border border-[#D7DDD4] bg-white px-3 font-mono text-sm tabular-nums text-[#141A15] placeholder:text-[#8A958B] focus:border-[#15803D] focus:outline-none dark:border-[#2E3C30] dark:bg-[#0F1410] dark:text-[#EDF2EE] dark:placeholder:text-[#6C7A6E]"
+                            />
+                          </div>
+                        </div>
+
+                        <button
+                          type="submit"
+                          className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-lg bg-[#15803D] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#166534] dark:bg-[#149343] dark:hover:bg-[#137337]"
+                        >
+                          <Plus className="h-4 w-4" aria-hidden="true" />
+                          <span>
+                            {isEn
+                              ? "Save Record & Activate Reminders"
+                              : "Simpan Catatan & Aktifkan Pengingat"}
+                          </span>
+                        </button>
+                      </form>
+
+                      {/* Quick presets to test fertilization and harvest notifications */}
+                      <div className="mt-5 border-t border-[#ECEFE9] pt-4 dark:border-[#222D24]">
+                        <p className="text-xs font-medium text-[#465148] dark:text-[#B8C4BA]">
+                          {isEn
+                            ? "Quick-test alerts with sample planting records:"
+                            : "Uji cepat notifikasi dengan contoh catatan tanam:"}
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              addQuickPreset(
+                                14,
+                                isEn
+                                  ? "East Plot (14 DAT Feed Test)"
+                                  : "Blok Timur (Uji Pupuk 14 HST)",
+                                "cmk"
+                              )
+                            }
+                            className="min-h-[36px] rounded-lg border border-[#D7DDD4] bg-[#F8F9F7] px-3 py-1.5 text-left text-xs font-medium text-[#2D382F] hover:border-[#15803D] hover:bg-[#F0FDF4] dark:border-[#2E3C30] dark:bg-[#182019] dark:text-[#D5DFD6] dark:hover:border-[#4ADE80] dark:hover:bg-[#1B291E]"
+                          >
+                            {isEn
+                              ? "+ Sample: Feed Due (14 DAT)"
+                              : "+ Contoh: Siap Pupuk (14 HST)"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              addQuickPreset(
+                                75,
+                                isEn
+                                  ? "West Plot (75 DAT Harvest Test)"
+                                  : "Blok Barat (Uji Panen 75 HST)",
+                                "crm"
+                              )
+                            }
+                            className="min-h-[36px] rounded-lg border border-[#D7DDD4] bg-[#F8F9F7] px-3 py-1.5 text-left text-xs font-medium text-[#2D382F] hover:border-[#15803D] hover:bg-[#F0FDF4] dark:border-[#2E3C30] dark:bg-[#182019] dark:text-[#D5DFD6] dark:hover:border-[#4ADE80] dark:hover:bg-[#1B291E]"
+                          >
+                            {isEn
+                              ? "+ Sample: Harvest Near (75 DAT)"
+                              : "+ Contoh: Masuk Panen (75 HST)"}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="rounded-xl border border-dashed border-[#D7DDD4] bg-white p-5 text-xs text-[#465148] dark:border-[#2E3C30] dark:bg-[#151C16] dark:text-[#B8C4BA] sm:p-6">
+                      <div className="flex items-start gap-2.5">
+                        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#576359] dark:text-[#98A69A]" aria-hidden="true" />
+                        <div>
+                          <h2 className="font-display text-sm font-semibold text-[#141A15] dark:text-[#EDF2EE]">
+                            {isEn ? "Adding New Plots Disabled" : "Penambahan Blok Tanam Dibatasi"}
+                          </h2>
+                          <p className="mt-1 leading-relaxed">
+                            {isEn
+                              ? "Your role can browse plot milestones, export CSV data, and review yield progress, while creating or modifying planting records requires Farmer, Agronomist, or Admin access."
+                              : "Peran Anda dapat meninjau tonggak blok, mengekspor CSV, dan melihat progres panen, sedangkan pembuatan atau pengubahan catatan memerlukan akses Petani, Agronomis, atau Admin."}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Browser / Device Notification Preferences */}
+                  {canManageNotifs && (
+                    <div className="rounded-xl border border-[#E2E6DF] bg-white p-5 dark:border-[#263228] dark:bg-[#151C16] sm:p-6">
+                      <div className="flex items-center gap-2">
+                        <BellRing className="h-4 w-4 text-[#15803D] dark:text-[#4ADE80]" aria-hidden="true" />
+                        <h2 className="font-display text-base font-semibold text-[#141A15] dark:text-[#EDF2EE]">
+                          {isEn ? "Device Notifications" : "Notifikasi Perangkat"}
+                        </h2>
+                      </div>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#576359] dark:text-[#98A69A]">
+                        {isEn
+                          ? "Reminders always stay visible at the top of the app even offline. You can also enable browser notifications while the app is open."
+                          : "Pengingat selalu tampil di bagian atas aplikasi meski tanpa sinyal. Anda juga dapat mengaktifkan notifikasi peramban agar muncul saat aplikasi dibuka."}
+                      </p>
+
+                      <div className="mt-4 flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleEnableBrowserNotif}
+                          className="min-h-[38px] rounded-lg border border-[#D7DDD4] bg-[#F8F9F7] px-3.5 py-1.5 text-xs font-semibold text-[#141A15] hover:bg-[#ECEFE9] dark:border-[#2E3C30] dark:bg-[#182019] dark:text-[#EDF2EE] dark:hover:bg-[#202B22]"
+                        >
+                          {browserPermission === "granted" && notifOptIn
+                            ? isEn
+                              ? "Notifications Enabled"
+                              : "Izin Notifikasi Aktif"
+                            : isEn
+                              ? "Enable Browser Notifications"
+                              : "Aktifkan Notifikasi Peramban"}
+                        </button>
+
+                        {browserPermission === "granted" && (
+                          <button
+                            type="button"
+                            onClick={handleTestNotification}
+                            className="min-h-[38px] rounded-lg border border-[#D7DDD4] bg-white px-3 py-1.5 text-xs font-medium text-[#465148] hover:text-[#141A15] dark:border-[#2E3C30] dark:bg-[#0E120E] dark:text-[#B8C4BA] dark:hover:text-[#EDF2EE]"
+                          >
+                            {isEn ? "Send Test Alert" : "Kirim Uji Notifikasi"}
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => setActiveSection("fertilization")}
+                          className="min-h-[38px] rounded-lg border border-[#D7DDD4] bg-white px-3 py-1.5 text-xs font-medium text-[#15803D] hover:bg-[#F0FDF4] dark:border-[#2E3C30] dark:bg-[#0E120E] dark:text-[#4ADE80] dark:hover:bg-[#1B291E]"
+                        >
+                          {isEn
+                            ? `Recurring Fertilizer Cadence (${formatCadenceLabel(recurringSettings.cadence, language)})`
+                            : `Interval Pengingat Pupuk (${formatCadenceLabel(recurringSettings.cadence, language)})`}
+                        </button>
                       </div>
 
-                      {/* Milestone checklist */}
-                      <div className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                        {milestones.map((ms) => {
-                          const done = rec.completedMilestones.includes(ms.id);
+                      {notifFeedback && (
+                        <p className="mt-2.5 text-xs text-[#15803D] dark:text-[#4ADE80]">{notifFeedback}</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Right Column: Saved Planting Blocks & Full Milestone Checklist */}
+                <div className="min-w-0 space-y-6 lg:col-span-7">
+
+                  {/* Saved Planting Blocks & Full Milestone Checklist */}
+                  <div className="rounded-xl border border-[#E2E6DF] bg-white p-5 dark:border-[#263228] dark:bg-[#151C16] sm:p-6">
+                    <h2 className="font-display text-base font-semibold text-[#141A15] dark:text-[#EDF2EE]">
+                      {isEn
+                        ? `Planting Blocks & ${dayUnit} Milestones`
+                        : `Daftar Blok Tanam & Siklus ${dayUnit}`}
+                    </h2>
+
+                    {records.length === 0 ? (
+                      <div className="mt-4 flex flex-col items-start gap-3 rounded-lg border border-dashed border-[#D7DDD4] bg-[#F8F9F7] p-4 dark:border-[#2E3C30] dark:bg-[#1B241C]">
+                        <p className="text-sm text-[#576359] dark:text-[#98A69A]">
+                          {isEn
+                            ? "No planting plots saved on this device yet."
+                            : "Belum ada blok tanam tersimpan di perangkat ini."}
+                        </p>
+                        {onLoadDemoData && canWritePlantings && (
+                          <button
+                            type="button"
+                            onClick={handleLoadDemo}
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#15803D] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#166534] dark:bg-[#149343] dark:hover:bg-[#137337]"
+                          >
+                            <Database className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>
+                              {isEn
+                                ? "Load Demo Dataset (5 Plots & 8 Fertilizer Logs)"
+                                : "Muat Dataset Demo (5 Blok & 8 Log Pupuk)"}
+                            </span>
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="mt-4 space-y-5">
+                        {records.map((rec) => {
+                          const hst = computeHst(rec.plantedDate);
+                          const variety = getVarietyLocalized(rec.varietyId, language);
+                          const milestones = getMilestonesForVariety(rec.varietyId, language);
+                          const harvestTarget = rec.varietyId === "crm" ? 80 : 75;
+                          const progressPct = Math.max(
+                            0,
+                            Math.min(100, Math.round((hst / harvestTarget) * 100))
+                          );
+
                           return (
-                            <button
-                              key={ms.id}
-                              type="button"
-                              disabled={!canWritePlantings}
-                              onClick={() => canWritePlantings && onToggleMilestone(rec.id, ms.id)}
-                              className={`flex min-h-[36px] items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-left text-xs transition-colors disabled:cursor-default disabled:opacity-85 ${
-                                done
-                                  ? "border-[#BBF7D0] bg-[#F0FDF4] text-[#14532D] dark:border-emerald-800/60 dark:bg-[#0D1E17] dark:text-emerald-200"
-                                  : "border-[#E2E6DF] bg-white text-[#2D382F] hover:border-[#9BA59C] dark:border-[#263228] dark:bg-[#0E120E] dark:text-[#D5DFD6] dark:hover:border-[#4ADE80]/50"
-                              }`}
+                            <div
+                              key={rec.id}
+                              className="rounded-lg border border-[#E2E6DF] bg-[#F8F9F7] p-4 dark:border-[#263228] dark:bg-[#1B241C]"
                             >
-                              <span className="flex items-center gap-2 truncate">
-                                <CheckCircle2
-                                  className={`h-3.5 w-3.5 shrink-0 ${
-                                    done
-                                      ? "text-[#15803D] dark:text-[#4ADE80]"
-                                      : "text-[#CBD5C8] dark:text-[#425244]"
-                                  }`}
-                                  aria-hidden="true"
-                                />
-                                <span className={done ? "line-through opacity-75" : ""}>
-                                  {ms.title}
-                                </span>
-                              </span>
-                              <span className="font-mono text-[11px] tabular-nums text-[#576359] dark:text-[#98A69A] shrink-0">
-                                {ms.targetHst} {dayUnit}
-                              </span>
-                            </button>
+                              <div className="flex flex-wrap items-start justify-between gap-2">
+                                <div>
+                                  <h3 className="font-display text-sm font-bold text-[#141A15] dark:text-[#EDF2EE]">
+                                    {rec.blockName}
+                                  </h3>
+                                  <p className="mt-0.5 text-xs text-[#576359] dark:text-[#98A69A]">
+                                    {variety.name} · {rec.areaNote} ·{" "}
+                                    {isEn ? `Planted ${rec.plantedDate}` : `Tanam ${rec.plantedDate}`}
+                                    {rec.expectedHarvestKg ? (
+                                      <>
+                                        {" "}·{" "}
+                                        <span className="font-mono tabular-nums">
+                                          {rec.actualHarvestKg !== undefined
+                                            ? `${rec.actualHarvestKg}/${rec.expectedHarvestKg} kg`
+                                            : `${isEn ? "Target" : "Target"} ${rec.expectedHarvestKg} kg`}
+                                        </span>
+                                      </>
+                                    ) : null}
+                                  </p>
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                  <span className="font-mono text-xs font-semibold tabular-nums text-[#15803D] dark:text-[#4ADE80]">
+                                    {hst >= 0
+                                      ? isEn
+                                        ? `Day ${hst} (${dayUnit})`
+                                        : `HST ke-${hst}`
+                                      : isEn
+                                        ? `Starts in ${Math.abs(hst)} days`
+                                        : `Mulai ${Math.abs(hst)} hari lagi`}
+                                  </span>
+                                  {canPrintQr && (
+                                    <button
+                                      type="button"
+                                      aria-label={
+                                        isEn ? `QR sign for ${rec.blockName}` : `Kode QR untuk ${rec.blockName}`
+                                      }
+                                      title={isEn ? "Generate & print block QR sign" : "Buat & cetak papan QR blok"}
+                                      onClick={() =>
+                                        setQrModalState({
+                                          open: true,
+                                          recordId: rec.id,
+                                          batchMode: false,
+                                        })
+                                      }
+                                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#576359] hover:bg-[#F0FDF4] hover:text-[#15803D] dark:text-[#98A69A] dark:hover:bg-[#0C1D16] dark:hover:text-[#4ADE80]"
+                                    >
+                                      <QrCode className="h-4 w-4" aria-hidden="true" />
+                                    </button>
+                                  )}
+                                  {canDeletePlantings && (
+                                    <button
+                                      type="button"
+                                      aria-label={
+                                        isEn ? `Delete record ${rec.blockName}` : `Hapus catatan ${rec.blockName}`
+                                      }
+                                      onClick={() => onDeleteRecord(rec.id)}
+                                      className="inline-flex h-8 w-8 items-center justify-center rounded-md text-[#576359] hover:bg-[#FEF2F2] hover:text-[#B91C1C] dark:text-[#98A69A] dark:hover:bg-[#3B0A0A]/50 dark:hover:text-red-300"
+                                    >
+                                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Simple progress toward harvest */}
+                              <div className="mt-3">
+                                <div className="flex items-center justify-between text-[11px] text-[#576359] dark:text-[#98A69A]">
+                                  <span>
+                                    {isEn
+                                      ? `Progress toward first harvest (${harvestTarget} ${dayUnit})`
+                                      : `Perkembangan menuju panen awal (${harvestTarget} ${dayUnit})`}
+                                  </span>
+                                  <span className="font-mono tabular-nums">{progressPct}%</span>
+                                </div>
+                                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#E2E6DF] dark:bg-[#263228]">
+                                  <div
+                                    className="h-full bg-[#15803D] transition-all dark:bg-[#4ADE80]"
+                                    style={{ width: `${progressPct}%` }}
+                                  />
+                                </div>
+                              </div>
+
+                              {/* Milestone checklist */}
+                              <div className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                                {milestones.map((ms) => {
+                                  const done = rec.completedMilestones.includes(ms.id);
+                                  return (
+                                    <button
+                                      key={ms.id}
+                                      type="button"
+                                      disabled={!canWritePlantings}
+                                      onClick={() => canWritePlantings && onToggleMilestone(rec.id, ms.id)}
+                                      className={`flex min-h-[36px] items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-left text-xs transition-colors disabled:cursor-default disabled:opacity-85 ${done
+                                          ? "border-[#BBF7D0] bg-[#F0FDF4] text-[#14532D] dark:border-emerald-800/60 dark:bg-[#0D1E17] dark:text-emerald-200"
+                                          : "border-[#E2E6DF] bg-white text-[#2D382F] hover:border-[#9BA59C] dark:border-[#263228] dark:bg-[#0E120E] dark:text-[#D5DFD6] dark:hover:border-[#4ADE80]/50"
+                                        }`}
+                                    >
+                                      <span className="flex items-center gap-2 truncate">
+                                        <CheckCircle2
+                                          className={`h-3.5 w-3.5 shrink-0 ${done
+                                              ? "text-[#15803D] dark:text-[#4ADE80]"
+                                              : "text-[#CBD5C8] dark:text-[#425244]"
+                                            }`}
+                                          aria-hidden="true"
+                                        />
+                                        <span className={done ? "line-through opacity-75" : ""}>
+                                          {ms.title}
+                                        </span>
+                                      </span>
+                                      <span className="font-mono text-[11px] tabular-nums text-[#576359] dark:text-[#98A69A] shrink-0">
+                                        {ms.targetHst} {dayUnit}
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
                           );
                         })}
                       </div>
-                    </div>
-                  );
-                })}
+                    )}
+                  </div>
+
+                </div>
               </div>
-            )}
-          </div>
 
-            </div>
-          </div>
-
-          <PlantingComparisonCard
-            language={language}
-            records={records}
-            fertilizerApplications={fertilizerApplications}
-          />
+              <PlantingComparisonCard
+                language={language}
+                records={records}
+                fertilizerApplications={fertilizerApplications}
+              />
             </div>
           )}
         </div>

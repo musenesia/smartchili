@@ -23,7 +23,7 @@ export class FirestoreErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    console.error("SmartChilli ErrorBoundary caught error:", error, info);
+    console.error("SmartChili ErrorBoundary caught error:", error, info);
   }
 
   render() {
@@ -36,9 +36,8 @@ export class FirestoreErrorBoundary extends Component<Props, State> {
           path?: string;
         };
         if (parsed.error) {
-          parsedSummary = `${parsed.operationType || "operation"} on ${
-            parsed.path || "resource"
-          }: ${parsed.error}`;
+          parsedSummary = `${parsed.operationType || "operation"} on ${parsed.path || "resource"
+            }: ${parsed.error}`;
         }
       } catch {
         // Use raw message if not JSON

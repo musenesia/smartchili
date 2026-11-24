@@ -36,19 +36,19 @@ export function TopBar({
 
   const navItems: { id: AppTab; label: string }[] = isEn
     ? [
-        { id: "market", label: "Price & Timing" },
-        { id: "records", label: "Planting Log" },
-        { id: "alerts", label: "Pest Alert" },
-        { id: "pilot", label: "Pilot Study" },
-        { id: "doctor", label: "Plant Doctor" },
-      ]
+      { id: "market", label: "Price & Timing" },
+      { id: "records", label: "Planting Log" },
+      { id: "alerts", label: "Pest Alert" },
+      { id: "pilot", label: "Pilot Study" },
+      { id: "doctor", label: "Plant Doctor" },
+    ]
     : [
-        { id: "market", label: "Harga & Tanam" },
-        { id: "records", label: "Catatan Tanam" },
-        { id: "alerts", label: "Peringatan Hama" },
-        { id: "pilot", label: "Uji Pilot" },
-        { id: "doctor", label: "Dokter Tanaman" },
-      ];
+      { id: "market", label: "Harga & Tanam" },
+      { id: "records", label: "Catatan Tanam" },
+      { id: "alerts", label: "Peringatan Hama" },
+      { id: "pilot", label: "Uji Pilot" },
+      { id: "doctor", label: "Dokter Tanaman" },
+    ];
 
   const visibleNavItems = user
     ? navItems.filter((item) => canAccessTab(user, item.id))
@@ -161,16 +161,16 @@ export function TopBar({
     ? user.role === "admin"
       ? "Admin"
       : user.role === "agronomist"
-      ? isEn
-        ? "Agronomist"
-        : "Agronomis"
-      : user.role === "farmer"
-      ? isEn
-        ? "Farmer"
-        : "Petani"
-      : isEn
-      ? "Viewer"
-      : "Pengamat"
+        ? isEn
+          ? "Agronomist"
+          : "Agronomis"
+        : user.role === "farmer"
+          ? isEn
+            ? "Farmer"
+            : "Petani"
+          : isEn
+            ? "Viewer"
+            : "Pengamat"
     : "";
 
   return (
@@ -181,7 +181,7 @@ export function TopBar({
           onClick={() => onSelectTab("landing")}
           className="text-left font-display text-lg font-extrabold tracking-tight text-[#141A15] dark:text-[#EDF2EE] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15803D] sm:text-xl"
         >
-          SmartChilli
+          SmartChili
         </button>
 
         <nav
@@ -195,11 +195,10 @@ export function TopBar({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
-                className={`relative inline-flex items-center gap-1.5 py-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15803D] ${
-                  isActive
+                className={`relative inline-flex items-center gap-1.5 py-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#15803D] ${isActive
                     ? "text-[#141A15] dark:text-[#EDF2EE] font-semibold"
                     : "text-[#576359] hover:text-[#141A15] dark:text-[#98A69A] dark:hover:text-[#EDF2EE]"
-                }`}
+                  }`}
               >
                 {!user && (
                   <Lock className="h-3 w-3 opacity-60 shrink-0" aria-hidden="true" />
@@ -286,9 +285,8 @@ export function TopBar({
           onPointerUp={endMobileNavDrag}
           onPointerCancel={endMobileNavDrag}
           onPointerLeave={endMobileNavDrag}
-          className={`flex w-full min-w-0 items-center gap-4 overflow-x-auto overscroll-x-contain touch-pan-x select-none py-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
-            canScrollLeft ? "pl-8 sm:pl-9" : "pl-3 sm:pl-6"
-          } ${canScrollRight ? "pr-9 sm:pr-10" : "pr-3 sm:pr-6"}`}
+          className={`flex w-full min-w-0 items-center gap-4 overflow-x-auto overscroll-x-contain touch-pan-x select-none py-0.5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${canScrollLeft ? "pl-8 sm:pl-9" : "pl-3 sm:pl-6"
+            } ${canScrollRight ? "pr-9 sm:pr-10" : "pr-3 sm:pr-6"}`}
         >
           {visibleNavItems.map((item) => {
             const isActive = activeTab === item.id;
@@ -301,11 +299,10 @@ export function TopBar({
                   if (suppressNextClickRef.current) return;
                   onSelectTab(item.id);
                 }}
-                className={`inline-flex min-h-[42px] shrink-0 items-center gap-1 py-2 text-xs font-medium whitespace-nowrap transition-colors ${
-                  isActive
+                className={`inline-flex min-h-[42px] shrink-0 items-center gap-1 py-2 text-xs font-medium whitespace-nowrap transition-colors ${isActive
                     ? "border-b-2 border-[#15803D] font-semibold text-[#15803D] dark:border-[#4ADE80] dark:text-[#4ADE80]"
                     : "text-[#576359] hover:text-[#141A15] dark:text-[#98A69A] dark:hover:text-[#EDF2EE]"
-                }`}
+                  }`}
               >
                 {!user && (
                   <Lock className="h-3 w-3 opacity-60 shrink-0" aria-hidden="true" />

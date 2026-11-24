@@ -61,8 +61,8 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 function sanitizeDisplayName(raw: string | null | undefined, email: string): string {
-  const candidate = (raw || email.split("@")[0] || "Petani SmartChilli").trim();
-  return candidate.slice(0, 80) || "Petani SmartChilli";
+  const candidate = (raw || email.split("@")[0] || "Petani SmartChili").trim();
+  return candidate.slice(0, 80) || "Petani SmartChili";
 }
 
 function parseRole(raw: unknown): UserRole {
@@ -72,7 +72,7 @@ function parseRole(raw: unknown): UserRole {
   return "farmer";
 }
 
-const DEV_DEMO_STORAGE_KEY = "smartchilli_dev_demo_id";
+const DEV_DEMO_STORAGE_KEY = "smartchili_dev_demo_id";
 
 function detectDevDemoEnabled(): boolean {
   if (import.meta.env.DEV) return true;
@@ -258,7 +258,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const activeUser = firebaseProfile ?? demoProfile;
   const isBootstrappedAdmin = Boolean(
     firebaseUser?.emailVerified &&
-      firebaseUser?.email === BOOTSTRAPPED_ADMIN_EMAIL
+    firebaseUser?.email === BOOTSTRAPPED_ADMIN_EMAIL
   );
 
   const signInWithGoogle = async () => {
@@ -345,7 +345,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ? firestoreUsers.length > 0
         ? firestoreUsers
         : firebaseProfile
-        ? [
+          ? [
             {
               uid: firebaseProfile.uid,
               displayName: firebaseProfile.displayName,
@@ -354,7 +354,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               regionNote: firebaseProfile.regionNote,
             },
           ]
-        : []
+          : []
       : demoUsers;
 
   return (

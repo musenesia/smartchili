@@ -15,7 +15,7 @@ export function PwaQrModal({ language, onClose }: PwaQrModalProps) {
   const [qrSrc, setQrSrc] = useState<string | null>(null);
   const portalRoot = usePortalRoot();
 
-  const rawOrigin = typeof window !== "undefined" ? window.location.origin : "https://smartchilli.app";
+  const rawOrigin = typeof window !== "undefined" ? window.location.origin : "https://smartchili.app";
   const isLocal0000 = typeof window !== "undefined" && (window.location.hostname === "0.0.0.0" || window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost");
   const appUrl = `${rawOrigin}/`;
 
@@ -66,7 +66,7 @@ export function PwaQrModal({ language, onClose }: PwaQrModalProps) {
               id="pwa-qr-title"
               className="font-display text-sm font-bold text-[#141A15] dark:text-[#EDF2EE]"
             >
-              {isEn ? "Install SmartChilli on Phone" : "Pasang SmartChilli di Ponsel"}
+              {isEn ? "Install SmartChili on Phone" : "Pasang SmartChili di Ponsel"}
             </h3>
             <p className="text-[11px] text-[#576359] dark:text-[#98A69A]">
               {isEn
@@ -81,7 +81,7 @@ export function PwaQrModal({ language, onClose }: PwaQrModalProps) {
           {qrSrc ? (
             <img
               src={qrSrc}
-              alt="QR Code for SmartChilli App"
+              alt="QR Code for SmartChili App"
               className="h-40 w-40 rounded-lg bg-white p-2 shadow-sm"
             />
           ) : (

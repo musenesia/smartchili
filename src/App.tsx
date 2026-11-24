@@ -219,7 +219,7 @@ function AppContent() {
       case "settings":
         return isEn ? "Settings & Data Export" : "Pengaturan & Ekspor Data";
       default:
-        return "SmartChilli";
+        return "SmartChili";
     }
   };
 
@@ -593,8 +593,8 @@ function AppContent() {
           <div className="flex flex-col gap-1 sm:max-w-xl">
             <span>
               {language === "en"
-                ? "SmartChilli — Chili Plant Doctor & Planting Timing Decision Assistant"
-                : "SmartChilli — Asisten Dokter Tanaman & Penasihat Jadwal Tanam Cabai Indonesia"}
+                ? "SmartChili — Farmers' Intelligence for Indonesian Chili Growers"
+                : "SmartChili — Asisten Cerdas untuk Petani Cabai Indonesia"}
             </span>
             <span className="text-[11px] text-[#718073] dark:text-[#7D8C7F]">
               {language === "en"

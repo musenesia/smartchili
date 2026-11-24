@@ -303,7 +303,7 @@ export function PlantingProvider({
     );
     if (dueHarvest) {
       const sent = sendBrowserReminderNotification(
-        `SmartChilli · ${dueHarvest.blockName}`,
+        `SmartChili · ${dueHarvest.blockName}`,
         `${dueHarvest.milestone.title} (${formatDueLabel(dueHarvest.dueInDays, language)})`
       );
       if (sent) {
@@ -387,11 +387,11 @@ export function PlantingProvider({
 
       if (user && user.authSource === "firebase" && !effectiveOffline) {
         if (cloudPlantingIds.has(recordId)) {
-          deletePlantingRecordInFirestore(recordId).catch(() => {});
+          deletePlantingRecordInFirestore(recordId).catch(() => { });
         }
         for (const fertId of linkedFertIds) {
           if (cloudFertilizerIds.has(fertId)) {
-            deleteFertilizerAppInFirestore(fertId).catch(() => {});
+            deleteFertilizerAppInFirestore(fertId).catch(() => { });
           }
         }
       }
@@ -449,7 +449,7 @@ export function PlantingProvider({
           }
           await createFertilizerAppInFirestore(entry, user.uid);
         };
-        writeFertilizer().catch(() => {});
+        writeFertilizer().catch(() => { });
       }
     },
     [user, mergedPlantingRecords, effectiveOffline, cloudPlantingIds]
@@ -465,7 +465,7 @@ export function PlantingProvider({
         !effectiveOffline &&
         cloudFertilizerIds.has(id)
       ) {
-        deleteFertilizerAppInFirestore(id).catch(() => {});
+        deleteFertilizerAppInFirestore(id).catch(() => { });
       }
     },
     [user, effectiveOffline, cloudFertilizerIds]
@@ -479,7 +479,7 @@ export function PlantingProvider({
       const totalKg =
         plotLogs.length > 0
           ? Math.round(plotLogs.reduce((acc, item) => acc + item.amountKg, 0) * 10) /
-            10
+          10
           : undefined;
       if (target.actualHarvestKg !== totalKg) {
         const updated = { ...target, actualHarvestKg: totalKg };

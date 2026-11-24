@@ -42,8 +42,8 @@ export function PWAInstallButton({ language }: PWAInstallButtonProps) {
         className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#15803D] bg-[#F0FDF4] px-2.5 py-1.5 text-xs font-semibold text-[#14532D] transition-colors hover:bg-[#DCFCE7] whitespace-nowrap shrink-0 dark:border-[#4ADE80]/60 dark:bg-[#122217] dark:text-[#BBF7D0] dark:hover:bg-[#182E1F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] sm:min-h-[40px] sm:px-3 sm:py-2"
         title={
           isEn
-            ? "Install SmartChilli for offline field access"
-            : "Pasang aplikasi SmartChilli untuk akses luring di kebun"
+            ? "Install SmartChili for offline field access"
+            : "Pasang aplikasi SmartChili untuk akses luring di kebun"
         }
         aria-label={isEn ? "Install App" : "Pasang App"}
       >
@@ -90,8 +90,8 @@ export function PWAInstallButton({ language }: PWAInstallButtonProps) {
                       className="font-display text-base font-bold text-[#141A15] dark:text-[#EDF2EE]"
                     >
                       {isEn
-                        ? "Install SmartChilli on iPhone / iPad"
-                        : "Pasang SmartChilli di iPhone / iPad"}
+                        ? "Install SmartChili on iPhone / iPad"
+                        : "Pasang SmartChili di iPhone / iPad"}
                     </h3>
                   </div>
                   <button
