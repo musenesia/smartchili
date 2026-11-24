@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import {
   APIProvider,
   APILoadingStatus,
@@ -592,7 +592,7 @@ function OfflineRegionalMapFallback({
   );
 }
 
-export function PestAlertMap(props: PestAlertMapProps) {
+export const PestAlertMap = memo(function PestAlertMap(props: PestAlertMapProps) {
   const { isOffline, mapsApiKey, language } = props;
   const isEn = language === "en";
   const [mapsFailed, setMapsFailed] = useState(false);
@@ -648,4 +648,4 @@ export function PestAlertMap(props: PestAlertMapProps) {
       />
     </APIProvider>
   );
-}
+});

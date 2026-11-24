@@ -6,7 +6,10 @@ import type {
   UserRole,
 } from "../types";
 
-export const BOOTSTRAPPED_ADMIN_EMAIL = "miothemes@gmail.com";
+// Admin email is loaded from env so it's not exposed in the client bundle.
+// Set VITE_ADMIN_EMAIL in .env.local — it is gitignored.
+export const BOOTSTRAPPED_ADMIN_EMAIL =
+  (import.meta.env as Record<string, string>).VITE_ADMIN_EMAIL ?? "";
 
 export const TAB_PERMISSION_MAP: Partial<Record<AppTab, PermissionKey>> = {
   market: "screen:market",

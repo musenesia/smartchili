@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { BarChart3, Check, Lock } from "lucide-react";
 import { getVarietyLocalized } from "../data/chiliData";
 import { parseLocalIsoDate } from "../services/plantingSchedule";
@@ -45,7 +45,7 @@ function getRateVisual(ratePct: number, isEn: boolean) {
   };
 }
 
-export function HarvestPerformanceChart({
+export const HarvestPerformanceChart = memo(function HarvestPerformanceChart({
   language,
   records,
   readOnly = false,
@@ -576,4 +576,4 @@ export function HarvestPerformanceChart({
       )}
     </div>
   );
-}
+});

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { formatRupiah } from "../data/chiliData";
 import type { AnnualPriceBand, AppLanguage, MonthlyPricePoint } from "../types";
 
@@ -13,7 +13,7 @@ interface PriceChartProps {
   onSelectMonth?: (point: MonthlyPricePoint) => void;
 }
 
-export function PriceChart({
+export const PriceChart = memo(function PriceChart({
   language,
   viewMode,
   series,
@@ -553,4 +553,4 @@ export function PriceChart({
       </div>
     </div>
   );
-}
+});
