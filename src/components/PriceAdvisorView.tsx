@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   CalendarClock,
@@ -72,6 +72,13 @@ export function PriceAdvisorView({
   const [qaError, setQaError] = useState<string | null>(null);
   const [planSavedNotice, setPlanSavedNotice] = useState(false);
   const [chartMode, setChartMode] = useState<PriceChartMode>("monthly");
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
 
   const profile = getVarietyLocalized(varietyId, language);
   const sampleQuestions = getSampleMarketQuestions(language);
@@ -91,6 +98,10 @@ export function PriceAdvisorView({
     if (!canAskMarketAi) return;
     const qText = (customQuestion ?? question).trim();
     if (!qText) return;
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setLoadingQa(true);
     setQaError(null);
 
@@ -101,6 +112,7 @@ export function PriceAdvisorView({
         harvestMonthKey: activeHarvestPoint.monthKey,
         isOffline,
         language,
+        signal: controller.signal,
       });
 
       const item: MarketQaItem = {

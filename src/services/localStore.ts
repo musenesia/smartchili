@@ -476,27 +476,186 @@ export function buildFullBackupPayload(): SmartChilliBackupPayload {
   };
 }
 
+function isValidIsoDate(val: unknown): val is string {
+  return typeof val === "string" && /^\d{4}-\d{2}-\d{2}$/.test(val);
+}
+
+function isValidPlantingRecord(item: unknown): item is PlantingRecord {
+  if (!item || typeof item !== "object") return false;
+  const r = item as Record<string, unknown>;
+  return (
+    typeof r.id === "string" &&
+    r.id.length > 0 &&
+    r.id.length <= 128 &&
+    typeof r.blockName === "string" &&
+    r.blockName.trim().length > 0 &&
+    r.blockName.length <= 120 &&
+    (r.varietyId === "cmk" || r.varietyId === "crm" || r.varietyId === "cmb") &&
+    isValidIsoDate(r.plantedDate) &&
+    typeof r.areaNote === "string" &&
+    r.areaNote.length <= 200 &&
+    (r.expectedHarvestKg === undefined ||
+      (typeof r.expectedHarvestKg === "number" && r.expectedHarvestKg >= 0 && r.expectedHarvestKg <= 1_000_000)) &&
+    (r.actualHarvestKg === undefined ||
+      (typeof r.actualHarvestKg === "number" && r.actualHarvestKg >= 0 && r.actualHarvestKg <= 1_000_000)) &&
+    Array.isArray(r.completedMilestones) &&
+    Array.isArray(r.dismissedReminders) &&
+    typeof r.createdAt === "string"
+  );
+}
+
+function isValidFertilizerApplication(item: unknown): item is FertilizerApplication {
+  if (!item || typeof item !== "object") return false;
+  const f = item as Record<string, unknown>;
+  return (
+    typeof f.id === "string" &&
+    f.id.length > 0 &&
+    f.id.length <= 128 &&
+    typeof f.recordId === "string" &&
+    typeof f.fertilizerType === "string" &&
+    f.fertilizerType.trim().length > 0 &&
+    f.fertilizerType.length <= 120 &&
+    typeof f.quantity === "number" &&
+    f.quantity >= 0 &&
+    f.quantity <= 100_000 &&
+    (f.unit === "kg" || f.unit === "g" || f.unit === "L" || f.unit === "mL") &&
+    isValidIsoDate(f.appliedDate) &&
+    (f.notes === undefined || (typeof f.notes === "string" && f.notes.length <= 500)) &&
+    typeof f.createdAt === "string"
+  );
+}
+
+function isValidHarvestLogEntry(item: unknown): item is HarvestLogEntry {
+  if (!item || typeof item !== "object") return false;
+  const h = item as Record<string, unknown>;
+  return (
+    typeof h.id === "string" &&
+    h.id.length > 0 &&
+    h.id.length <= 128 &&
+    typeof h.recordId === "string" &&
+    isValidIsoDate(h.harvestDate) &&
+    typeof h.amountKg === "number" &&
+    h.amountKg >= 0 &&
+    h.amountKg <= 100_000 &&
+    (h.cadence === "daily" || h.cadence === "weekly") &&
+    (h.notes === undefined || (typeof h.notes === "string" && h.notes.length <= 500)) &&
+    typeof h.createdAt === "string"
+  );
+}
+
+function isValidPlantScanRecord(item: unknown): item is PlantScanRecord {
+  if (!item || typeof item !== "object") return false;
+  const s = item as Record<string, unknown>;
+  return (
+    typeof s.id === "string" &&
+    s.id.length > 0 &&
+    typeof s.timestamp === "string" &&
+    typeof s.varietyLabel === "string" &&
+    typeof s.organType === "string" &&
+    typeof s.imagePreview === "string" &&
+    typeof s.diagnosis === "object" &&
+    s.diagnosis !== null &&
+    typeof (s.diagnosis as Record<string, unknown>).diagnosisName === "string"
+  );
+}
+
+function isValidRegionalPestReport(item: unknown): item is RegionalPestReport {
+  if (!item || typeof item !== "object") return false;
+  const p = item as Record<string, unknown>;
+  return (
+    typeof p.id === "string" &&
+    p.id.length > 0 &&
+    typeof p.reporterLabel === "string" &&
+    p.reporterLabel.length <= 120 &&
+    typeof p.regionLabel === "string" &&
+    typeof p.lat === "number" &&
+    p.lat >= -90 &&
+    p.lat <= 90 &&
+    typeof p.lng === "number" &&
+    p.lng >= -180 &&
+    p.lng <= 180 &&
+    (p.severity === "low" || p.severity === "moderate" || p.severity === "severe") &&
+    typeof p.affectedHectares === "number" &&
+    p.affectedHectares >= 0 &&
+    isValidIsoDate(p.reportedDate)
+  );
+}
+
+function isValidMarketQaItem(item: unknown): item is MarketQaItem {
+  if (!item || typeof item !== "object") return false;
+  const q = item as Record<string, unknown>;
+  return (
+    typeof q.id === "string" &&
+    q.id.length > 0 &&
+    typeof q.question === "string" &&
+    q.question.length <= 500 &&
+    typeof q.response === "object" &&
+    q.response !== null
+  );
+}
+
+function isValidPilotFeedbackEntry(item: unknown): item is PilotFeedbackEntry {
+  if (!item || typeof item !== "object") return false;
+  const fb = item as Record<string, unknown>;
+  return (
+    typeof fb.id === "string" &&
+    fb.id.length > 0 &&
+    typeof fb.groupName === "string" &&
+    typeof fb.region === "string" &&
+    typeof fb.memberCount === "number"
+  );
+}
+
+function isValidInferenceLogEntry(item: unknown): item is InferenceLogEntry {
+  if (!item || typeof item !== "object") return false;
+  const l = item as Record<string, unknown>;
+  return (
+    typeof l.id === "string" &&
+    l.id.length > 0 &&
+    typeof l.timestamp === "string" &&
+    typeof l.feature === "string" &&
+    typeof l.engine === "string"
+  );
+}
+
+function isValidBenchmarkRow(item: unknown): item is BenchmarkRunRow {
+  if (!item || typeof item !== "object") return false;
+  const b = item as Record<string, unknown>;
+  return (
+    typeof b.sampleId === "string" &&
+    typeof b.predictedKey === "string" &&
+    typeof b.matched === "boolean"
+  );
+}
+
 function mergeById<T extends { id: string }>(
   existing: T[],
   incoming: unknown,
-  limit: number
+  limit: number,
+  validator?: (item: unknown) => item is T
 ): T[] {
   if (!Array.isArray(incoming)) return existing;
   const seen = new Set(existing.map((item) => item.id));
   const validIncoming = incoming.filter(
     (item): item is T =>
       Boolean(item && typeof item === "object" && typeof (item as { id?: unknown }).id === "string") &&
-      !seen.has((item as T).id)
+      !seen.has((item as T).id) &&
+      (validator ? validator(item) : true)
   );
   return [...existing, ...validIncoming].slice(0, limit);
 }
 
-function replaceValidArray<T extends { id: string }>(incoming: unknown, limit: number): T[] {
+function replaceValidArray<T extends { id: string }>(
+  incoming: unknown,
+  limit: number,
+  validator?: (item: unknown) => item is T
+): T[] {
   if (!Array.isArray(incoming)) return [];
   return incoming
     .filter(
       (item): item is T =>
-        Boolean(item && typeof item === "object" && typeof (item as { id?: unknown }).id === "string")
+        Boolean(item && typeof item === "object" && typeof (item as { id?: unknown }).id === "string") &&
+        (validator ? validator(item) : true)
     )
     .slice(0, limit);
 }
@@ -535,43 +694,43 @@ export function restoreFullBackupPayload(
 
   const nextPlantings =
     mode === "replace"
-      ? replaceValidArray<PlantingRecord>(d.plantingRecords, 25)
-      : mergeById<PlantingRecord>(loadPlantingRecords(), d.plantingRecords, 25);
+      ? replaceValidArray<PlantingRecord>(d.plantingRecords, 25, isValidPlantingRecord)
+      : mergeById<PlantingRecord>(loadPlantingRecords(), d.plantingRecords, 25, isValidPlantingRecord);
 
   const nextFerts =
     mode === "replace"
-      ? replaceValidArray<FertilizerApplication>(d.fertilizerApplications, 200)
-      : mergeById<FertilizerApplication>(loadFertilizerApplications(), d.fertilizerApplications, 200);
+      ? replaceValidArray<FertilizerApplication>(d.fertilizerApplications, 200, isValidFertilizerApplication)
+      : mergeById<FertilizerApplication>(loadFertilizerApplications(), d.fertilizerApplications, 200, isValidFertilizerApplication);
 
   const nextHarvests =
     mode === "replace"
-      ? replaceValidArray<HarvestLogEntry>(d.harvestLogs, 400)
-      : mergeById<HarvestLogEntry>(loadHarvestLogs(), d.harvestLogs, 400);
+      ? replaceValidArray<HarvestLogEntry>(d.harvestLogs, 400, isValidHarvestLogEntry)
+      : mergeById<HarvestLogEntry>(loadHarvestLogs(), d.harvestLogs, 400, isValidHarvestLogEntry);
 
   const nextScans =
     mode === "replace"
-      ? replaceValidArray<PlantScanRecord>(d.scanHistory, 20)
-      : mergeById<PlantScanRecord>(loadScanHistory(), d.scanHistory, 20);
+      ? replaceValidArray<PlantScanRecord>(d.scanHistory, 20, isValidPlantScanRecord)
+      : mergeById<PlantScanRecord>(loadScanHistory(), d.scanHistory, 20, isValidPlantScanRecord);
 
   const nextPests =
     mode === "replace"
-      ? replaceValidArray<RegionalPestReport>(d.pestReports, 150)
-      : mergeById<RegionalPestReport>(loadPestReports(), d.pestReports, 150);
+      ? replaceValidArray<RegionalPestReport>(d.pestReports, 150, isValidRegionalPestReport)
+      : mergeById<RegionalPestReport>(loadPestReports(), d.pestReports, 150, isValidRegionalPestReport);
 
   const nextQa =
     mode === "replace"
-      ? replaceValidArray<MarketQaItem>(d.marketQaHistory, 15)
-      : mergeById<MarketQaItem>(loadMarketQaHistory(), d.marketQaHistory, 15);
+      ? replaceValidArray<MarketQaItem>(d.marketQaHistory, 15, isValidMarketQaItem)
+      : mergeById<MarketQaItem>(loadMarketQaHistory(), d.marketQaHistory, 15, isValidMarketQaItem);
 
   const nextFeedback =
     mode === "replace"
-      ? replaceValidArray<PilotFeedbackEntry>(d.pilotFeedback, 30)
-      : mergeById<PilotFeedbackEntry>(loadPilotFeedback(), d.pilotFeedback, 30);
+      ? replaceValidArray<PilotFeedbackEntry>(d.pilotFeedback, 30, isValidPilotFeedbackEntry)
+      : mergeById<PilotFeedbackEntry>(loadPilotFeedback(), d.pilotFeedback, 30, isValidPilotFeedbackEntry);
 
   const nextLogs =
     mode === "replace"
-      ? replaceValidArray<InferenceLogEntry>(d.inferenceLogs, 100)
-      : mergeById<InferenceLogEntry>(loadInferenceLogs(), d.inferenceLogs, 100);
+      ? replaceValidArray<InferenceLogEntry>(d.inferenceLogs, 100, isValidInferenceLogEntry)
+      : mergeById<InferenceLogEntry>(loadInferenceLogs(), d.inferenceLogs, 100, isValidInferenceLogEntry);
 
   safeWrite(KEYS.PLANTINGS, nextPlantings);
   safeWrite(KEYS.FERTILIZERS, nextFerts);
@@ -583,7 +742,8 @@ export function restoreFullBackupPayload(
   safeWrite(KEYS.LOGS, nextLogs);
 
   if (Array.isArray(d.benchmarkRows) && mode === "replace") {
-    safeWrite(KEYS.BENCHMARK, d.benchmarkRows as BenchmarkRunRow[]);
+    const validRows = d.benchmarkRows.filter(isValidBenchmarkRow);
+    safeWrite(KEYS.BENCHMARK, validRows);
   }
 
   if (obj.settings && typeof obj.settings === "object") {

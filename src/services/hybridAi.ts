@@ -251,6 +251,7 @@ export interface PlantDoctorInput {
   isOffline: boolean;
   preferOnDevice: boolean;
   language?: AppLanguage;
+  signal?: AbortSignal;
 }
 
 export interface PlantDoctorOutput {
@@ -325,6 +326,7 @@ export async function diagnoseChiliPlant(input: PlantDoctorInput): Promise<Plant
   const response = await fetch("/api/plant-doctor", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    signal: input.signal,
     body: JSON.stringify({
       imageBase64: base64,
       mimeType,
@@ -480,6 +482,7 @@ export interface MarketAdvisorInput {
   harvestMonthKey: string;
   isOffline: boolean;
   language?: AppLanguage;
+  signal?: AbortSignal;
 }
 
 export interface MarketAdvisorOutput {
@@ -579,6 +582,7 @@ export async function askMarketAdvisor(input: MarketAdvisorInput): Promise<Marke
   const res = await fetch("/api/market-advisor", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    signal: input.signal,
     body: JSON.stringify({
       question: input.question,
       varieties: (["cmk", "crm", "cmb"] as const).map(
@@ -626,6 +630,7 @@ export interface PlantingInsightsInput {
   isOffline: boolean;
   preferOnDevice: boolean;
   language?: AppLanguage;
+  signal?: AbortSignal;
 }
 
 export interface PlantingInsightsOutput {
@@ -1009,6 +1014,7 @@ export async function generatePlantingAiInsights(
   const res = await fetch("/api/planting-insights", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    signal: input.signal,
     body: JSON.stringify({
       blockSummary: ctx.blockSummary,
       marketForecastSummary: ctx.marketForecastSummary,
