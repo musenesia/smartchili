@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Loader2, Lock, UserCheck } from "lucide-react";
+import { ArrowLeft, Loader2, Lock, Settings, UserCheck } from "lucide-react";
 import { AuthGateCard } from "./components/AuthGateCard";
 import { LandingView } from "./components/LandingView";
 import { PestAlertView } from "./components/PestAlertView";
@@ -590,16 +590,40 @@ function AppContent() {
           }
         />
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-4 py-5 text-xs text-[#576359] dark:text-[#98A69A] sm:px-6">
-          <span>
-            {language === "en"
-              ? "SmartChilli — Chili Plant Doctor & Planting Timing Decision Assistant"
-              : "SmartChilli — Asisten Dokter Tanaman & Penasihat Jadwal Tanam Cabai Indonesia"}
-          </span>
-          <span>
-            {language === "en"
-              ? "Field observations and schedule reminders are stored locally on your device."
-              : "Data pengamatan kebun & jadwal pengingat disimpan secara lokal di perangkat Anda."}
-          </span>
+          <div className="flex flex-col gap-1 sm:max-w-xl">
+            <span>
+              {language === "en"
+                ? "SmartChilli — Chili Plant Doctor & Planting Timing Decision Assistant"
+                : "SmartChilli — Asisten Dokter Tanaman & Penasihat Jadwal Tanam Cabai Indonesia"}
+            </span>
+            <span className="text-[11px] text-[#718073] dark:text-[#7D8C7F]">
+              {language === "en"
+                ? "Field observations and schedule reminders are stored locally on your device."
+                : "Data pengamatan kebun & jadwal pengingat disimpan secara lokal di perangkat Anda."}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                if (!user) {
+                  setShowAuthModal(true);
+                  return;
+                }
+                if (!canAccessTab(user, "settings")) {
+                  setActiveTab(defaultPermittedTab);
+                  return;
+                }
+                setActiveTab("settings");
+              }}
+              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#D7DDD4] bg-[#F8F9F7] px-3.5 py-1.5 text-xs font-semibold text-[#141A15] transition-colors hover:border-[#15803D] hover:text-[#15803D] whitespace-nowrap shrink-0 dark:border-[#2E3C30] dark:bg-[#151C16] dark:text-[#EDF2EE] dark:hover:border-[#4ADE80] dark:hover:text-[#4ADE80]"
+              title={language === "en" ? "App Settings & Data Management" : "Pengaturan Aplikasi & Manajemen Data"}
+            >
+              <Settings className="h-3.5 w-3.5 text-[#15803D] dark:text-[#4ADE80]" aria-hidden="true" />
+              <span>Setting</span>
+            </button>
+          </div>
         </div>
       </footer>
       {showAuthModal && (

@@ -41,7 +41,6 @@ export function TopBar({
         { id: "alerts", label: "Pest Alert" },
         { id: "pilot", label: "Pilot Study" },
         { id: "doctor", label: "Plant Doctor" },
-        { id: "settings", label: "Settings" },
       ]
     : [
         { id: "market", label: "Harga & Tanam" },
@@ -49,7 +48,6 @@ export function TopBar({
         { id: "alerts", label: "Peringatan Hama" },
         { id: "pilot", label: "Uji Pilot" },
         { id: "doctor", label: "Dokter Tanaman" },
-        { id: "settings", label: "Pengaturan" },
       ];
 
   const visibleNavItems = user
@@ -228,9 +226,7 @@ export function TopBar({
               title={
                 user
                   ? `${user.displayName} (${getRoleLabel(user.role, language)})`
-                  : isEn
-                  ? "Sign in with Google or Dev Demo"
-                  : "Masuk dengan Google atau Akun Demo"
+                  : "Login"
               }
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D7DDD4] bg-[#F8F9F7] px-2.5 py-1.5 text-xs font-semibold text-[#141A15] transition-colors hover:border-[#15803D] hover:text-[#15803D] whitespace-nowrap shrink-0 dark:border-[#2E3C30] dark:bg-[#0E120E] dark:text-[#EDF2EE] dark:hover:border-[#4ADE80] dark:hover:text-[#4ADE80] sm:min-h-[40px] sm:px-3 sm:py-2"
             >
@@ -250,7 +246,7 @@ export function TopBar({
               ) : (
                 <>
                   <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{isEn ? "Sign In" : "Masuk"}</span>
+                  <span>Login</span>
                 </>
               )}
             </button>
