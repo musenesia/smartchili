@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, CheckCircle2, Lock, QrCode } from "lucide-react";
+import { ArrowRight, CheckCircle2, Lock, QrCode, Share2, Smartphone } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { CHILI_VARIETIES } from "../data/chiliData";
 import { canAccessTab, getDefaultTabForUser, getRoleLabel } from "../services/rbac";
+import { generateQrDataUrl } from "../services/qrCodeHelpers";
 import { PwaQrModal } from "./PwaQrModal";
 import type { AppLanguage, AppTab } from "../types";
 
@@ -39,6 +40,28 @@ export function LandingView({
   const [formError, setFormError] = useState<string | null>(null);
   const [submittedGroup, setSubmittedGroup] = useState<string | null>(null);
   const [showQrInstallModal, setShowQrInstallModal] = useState(false);
+  const [inlineQrSrc, setInlineQrSrc] = useState<string | null>(null);
+
+  const rawOrigin =
+    typeof window !== "undefined"
+      ? window.location.origin
+      : "https://smartchilli.app";
+  const isLocal0000 =
+    typeof window !== "undefined" &&
+    (window.location.hostname === "0.0.0.0" ||
+      window.location.hostname === "127.0.0.1" ||
+      window.location.hostname === "localhost");
+  const appUrl = `${rawOrigin}/`;
+
+  useEffect(() => {
+    let active = true;
+    generateQrDataUrl(appUrl).then((url) => {
+      if (active) setInlineQrSrc(url);
+    });
+    return () => {
+      active = false;
+    };
+  }, [appUrl]);
 
   const allowMarket = !user || canAccessTab(user, "market");
   const allowRecords = !user || canAccessTab(user, "records");
@@ -771,6 +794,130 @@ export function LandingView({
               </div>
             </form>
           )}
+        </div>
+      </section>
+
+      {/* 5. Mobile PWA Direct Install & QR Code Banner */}
+      <section
+        aria-labelledby="pwa-install-heading"
+        className="rounded-2xl border border-[#E2E6DF] bg-gradient-to-br from-white via-[#F8FDF9] to-[#F0FDF4] p-6 shadow-sm dark:border-[#263228] dark:from-[#121813] dark:via-[#131E15] dark:to-[#0F1C12] sm:p-8"
+      >
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+          {/* QR Code Presentation Box */}
+          <div className="flex flex-col items-center justify-center lg:col-span-4">
+            <div className="relative rounded-2xl border border-[#D7DDD4] bg-white p-4 shadow-md dark:border-[#2E3C30] dark:bg-[#182019]">
+              {inlineQrSrc ? (
+                <img
+                  src={inlineQrSrc}
+                  alt="QR Code for SmartChilli App"
+                  className="h-44 w-44 rounded-xl bg-white p-1"
+                />
+              ) : (
+                <div className="flex h-44 w-44 items-center justify-center text-sm text-[#576359]">
+                  <QrCode className="h-10 w-10 animate-pulse text-[#15803D]" />
+                </div>
+              )}
+            </div>
+
+            <p className="mt-3 max-w-xs break-all text-center font-mono text-xs font-semibold text-[#15803D] dark:text-[#4ADE80]">
+              {appUrl}
+            </p>
+
+            {isLocal0000 && (
+              <p className="mt-1 max-w-xs text-center text-[10px] text-amber-600 dark:text-amber-400">
+                {isEn
+                  ? "Tip: Access via your Wi-Fi LAN IP to scan and test on real phones locally."
+                  : "Tips: Buka via IP Wi-Fi komputer Anda agar ponsel di jaringan yang sama dapat membukanya."}
+              </p>
+            )}
+          </div>
+
+          {/* Description & Step-by-Step Instructions */}
+          <div className="space-y-5 lg:col-span-8">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#BBF7D0] bg-[#F0FDF4] px-3 py-1 text-xs font-semibold text-[#14532D] dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+                <Smartphone className="h-3.5 w-3.5" />
+                <span>
+                  {isEn ? "PWA · Instant Mobile Access" : "PWA · Pasang di Ponsel Tanpa App Store"}
+                </span>
+              </div>
+              <h2
+                id="pwa-install-heading"
+                className="font-display text-xl font-bold tracking-tight text-[#141A15] dark:text-[#EDF2EE] sm:text-2xl"
+              >
+                {isEn
+                  ? "Scan and install directly on your phone"
+                  : "Pindai dan pasang langsung di ponsel Anda"}
+              </h2>
+              <p className="max-w-2xl text-sm leading-relaxed text-[#465148] dark:text-[#B8C4BA]">
+                {isEn
+                  ? "Use SmartChilli directly in your garden without downloading from app stores. It caches offline diagnostic tools, reminders, and price forecasts directly onto your device."
+                  : "Gunakan SmartChilli langsung di kebun tanpa perlu mengunduh dari app store. Aplikasi otomatis menyimpan diagnosis luring, pengingat pupuk, dan prakiraan harga di perangkat Anda."}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="rounded-xl border border-[#E2E6DF] bg-white/80 p-4 backdrop-blur-xs dark:border-[#263228] dark:bg-[#151C16]">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E2E6DF] text-xs font-bold text-[#141A15] dark:bg-[#263228] dark:text-[#EDF2EE]">
+                  1
+                </div>
+                <h3 className="mt-2.5 font-display text-xs font-bold text-[#141A15] dark:text-[#EDF2EE]">
+                  {isEn ? "Scan QR Code" : "Pindai Kode QR"}
+                </h3>
+                <p className="mt-1 text-[11px] leading-relaxed text-[#576359] dark:text-[#98A69A]">
+                  {isEn
+                    ? "Open your phone camera, point it at the QR code, and tap the link."
+                    : "Buka kamera ponsel Anda, arahkan ke QR, lalu ketuk tautan yang muncul."}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-[#E2E6DF] bg-white/80 p-4 backdrop-blur-xs dark:border-[#263228] dark:bg-[#151C16]">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E2E6DF] text-xs font-bold text-[#141A15] dark:bg-[#263228] dark:text-[#EDF2EE]">
+                  2
+                </div>
+                <h3 className="mt-2.5 font-display text-xs font-bold text-[#141A15] dark:text-[#EDF2EE]">
+                  {isEn ? "Android (Chrome)" : "Android (Chrome)"}
+                </h3>
+                <p className="mt-1 text-[11px] leading-relaxed text-[#576359] dark:text-[#98A69A]">
+                  {isEn ? (
+                    <>
+                      Tap the banner or menu and select{" "}
+                      <strong>'Add to Home Screen'</strong> or <strong>'Install'</strong>.
+                    </>
+                  ) : (
+                    <>
+                      Pilih tombol{" "}
+                      <strong>'Tambahkan ke Layar Utama'</strong> atau tombol pasang.
+                    </>
+                  )}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-[#E2E6DF] bg-white/80 p-4 backdrop-blur-xs dark:border-[#263228] dark:bg-[#151C16]">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E2E6DF] text-xs font-bold text-[#141A15] dark:bg-[#263228] dark:text-[#EDF2EE]">
+                  3
+                </div>
+                <h3 className="mt-2.5 font-display text-xs font-bold text-[#141A15] dark:text-[#EDF2EE]">
+                  {isEn ? "iPhone (Safari)" : "iPhone (Safari)"}
+                </h3>
+                <p className="mt-1 text-[11px] leading-relaxed text-[#576359] dark:text-[#98A69A]">
+                  {isEn ? (
+                    <>
+                      Tap Share{" "}
+                      <Share2 className="inline h-3 w-3" /> and select{" "}
+                      <strong>'Add to Home Screen'</strong>.
+                    </>
+                  ) : (
+                    <>
+                      Tekan tombol Bagikan{" "}
+                      <Share2 className="inline h-3 w-3" /> lalu pilih{" "}
+                      <strong>'Tambah ke Layar Utama'</strong>.
+                    </>
+                  )}
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
