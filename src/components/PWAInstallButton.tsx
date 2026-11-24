@@ -1,6 +1,7 @@
-import { Download, Share, Smartphone, X } from "lucide-react";
+import { Download, QrCode, Share, Smartphone, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { usePWAInstall } from "../hooks/usePWAInstall";
+import { PwaQrModal } from "./PwaQrModal";
 import type { AppLanguage } from "../types";
 
 interface PWAInstallButtonProps {
@@ -10,6 +11,7 @@ interface PWAInstallButtonProps {
 export function PWAInstallButton({ language }: PWAInstallButtonProps) {
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
+  const [showQrModal, setShowQrModal] = useState(false);
   const isEn = language === "en";
 
   useEffect(() => {
@@ -166,5 +168,30 @@ export function PWAInstallButton({ language }: PWAInstallButtonProps) {
     );
   }
 
-  return null;
+  // Desktop browser fallback: show QR Code so user can install on their mobile device
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setShowQrModal(true)}
+        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D7DDD4] bg-[#F8F9F7] px-2.5 py-1.5 text-xs font-semibold text-[#141A15] transition-colors hover:border-[#15803D] hover:text-[#15803D] whitespace-nowrap shrink-0 dark:border-[#2E3C30] dark:bg-[#0E120E] dark:text-[#EDF2EE] dark:hover:border-[#4ADE80] dark:hover:text-[#4ADE80] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#15803D] sm:min-h-[40px] sm:px-3 sm:py-2"
+        title={
+          isEn
+            ? "Scan QR to install on your mobile device"
+            : "Pindai QR untuk pasang aplikasi di ponsel"
+        }
+        aria-label={isEn ? "Install on Phone" : "Pasang di Ponsel"}
+      >
+        <QrCode className="h-3.5 w-3.5 shrink-0 text-[#15803D] dark:text-[#4ADE80]" aria-hidden="true" />
+        <span className="hidden sm:inline">{isEn ? "Open on Phone" : "Buka di Ponsel"}</span>
+      </button>
+
+      {showQrModal && (
+        <PwaQrModal
+          language={language}
+          onClose={() => setShowQrModal(false)}
+        />
+      )}
+    </>
+  );
 }
