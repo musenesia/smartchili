@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Download, QrCode, Share2, Smartphone, X } from "lucide-react";
+import { QrCode, Share2, Smartphone, X } from "lucide-react";
 import { generateQrDataUrl } from "../services/qrCodeHelpers";
+import { usePortalRoot } from "../hooks/usePortalRoot";
 import type { AppLanguage } from "../types";
 
 interface PwaQrModalProps {
@@ -12,6 +13,7 @@ interface PwaQrModalProps {
 export function PwaQrModal({ language, onClose }: PwaQrModalProps) {
   const isEn = language === "en";
   const [qrSrc, setQrSrc] = useState<string | null>(null);
+  const portalRoot = usePortalRoot();
 
   const rawOrigin = typeof window !== "undefined" ? window.location.origin : "https://smartchilli.app";
   const isLocal0000 = typeof window !== "undefined" && (window.location.hostname === "0.0.0.0" || window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost");
@@ -168,8 +170,7 @@ export function PwaQrModal({ language, onClose }: PwaQrModalProps) {
     </div>
   );
 
-  return typeof document !== "undefined"
-    ? createPortal(modalContent, document.body)
-    : modalContent;
+  if (!portalRoot) return null;
+  return createPortal(modalContent, portalRoot);
 }
 
