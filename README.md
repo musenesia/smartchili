@@ -12,7 +12,7 @@ This submission targets the **Web (Chrome)** platform of the #BuildHybridAI chal
 
 ## Value proposition
 
-Indonesian chili farmers lose income to misdiagnosed disease and to planting every plot at once (oversupply price crashes). SmartChilli pairs three AI features with offline-friendly local data so a farmer can act on a photo and a price question in the field, even on a metered connection:
+Indonesian chili farmers lose income to misdiagnosed disease and to planting every plot at once (oversupply price crashes). SmartChili pairs three AI features with offline-friendly local data so a farmer can act on a photo and a price question in the field, even on a metered connection:
 
 - **Plant Doctor** — photo diagnosis (Anthracnose vs. Cercospora vs. Leaf Curl Virus vs. wilt vs. healthy) with severity, targeted spraying guidance, and a plain-language summary.
 - **Price & Timing Advisor** — decision-support answers on price and oversupply risk across varieties and harvest windows.
