@@ -593,7 +593,7 @@ function AppContent() {
           <div className="flex flex-col gap-1 sm:max-w-xl">
             <span>
               {language === "en"
-                ? "SmartChili — Farmers' Intelligence for Indonesian Chili Growers"
+                ? "SmartChili — Farm Intelligence for Indonesian Chili Growers"
                 : "SmartChili — Asisten Cerdas untuk Petani Cabai Indonesia"}
             </span>
             <span className="text-[11px] text-[#718073] dark:text-[#7D8C7F]">
