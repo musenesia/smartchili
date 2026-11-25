@@ -324,7 +324,7 @@ export function saveRecurringNotifSettings(
 }
 
 export function loadLanguage(): AppLanguage {
-  return safeRead<AppLanguage>(KEYS.LANGUAGE, "id");
+  return safeRead<AppLanguage>(KEYS.LANGUAGE, "en");
 }
 
 export function saveLanguage(lang: AppLanguage): void {
