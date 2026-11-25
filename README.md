@@ -165,7 +165,7 @@ Roles are stored in Firestore (`users/{uid}.role`) and enforced in both `firesto
 
 ## Tech stack
 
-React 19 + Vite 8 + TypeScript, Tailwind CSS, Recharts, `vite-plugin-pwa`, Firebase (Auth, Firestore, App Check, AI Logic). The Express server in `server.ts` now only serves the PWA shell plus non-AI endpoints (`/api/health`, `/api/maps/config`, `/api/weather`); **all AI runs in the browser through Firebase AI Logic**.
+React 19 + Vite 8 + TypeScript, Tailwind CSS, Recharts, `vite-plugin-pwa`, Firebase (Auth, Firestore, App Check, AI Logic). The Express server in `server.ts` now only serves the PWA shell plus non-AI endpoints (`/api/health`, `/api/weather`); **all AI runs in the browser through Firebase AI Logic**. When a Google Maps API key is not configured, weather falls back to [Open-Meteo](https://open-meteo.com) + [Nominatim](https://nominatim.org) (OSM) and the map falls back to [Leaflet](https://leafletjs.com) + OpenStreetMap — all free, no key required.
 
 ## Prerequisites
 
@@ -179,7 +179,8 @@ React 19 + Vite 8 + TypeScript, Tailwind CSS, Recharts, `vite-plugin-pwa`, Fireb
 **Prerequisites:** Node.js.
 
 1. Install dependencies: `npm install`
-2. Set `GOOGLE_MAPS_API_KEY` (weather/maps) and `VITE_ADMIN_EMAIL` in `.env.local`. No `GEMINI_API_KEY` is needed — AI uses Firebase AI Logic.
+2. Copy `.env.example` to `.env.local` and set `VITE_ADMIN_EMAIL`.
+   - `GOOGLE_MAPS_API_KEY` and `VITE_GOOGLE_MAPS_API_KEY` are **optional**. If not set, weather data comes from [Open-Meteo](https://open-meteo.com) (free, no key) and the in-app map uses [Leaflet + OpenStreetMap](https://leafletjs.com) (free, no key) automatically.
 3. On first run, open the browser console and copy the printed `AppCheck debug token: "..."`, then register it under *App Check → Apps → Manage debug tokens*.
 4. Run the app: `npm run dev`
 

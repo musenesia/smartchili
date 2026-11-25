@@ -75,28 +75,11 @@ export function PestAlertView({
   const isEn = language === "en";
   const { user, can } = useAuth();
 
-  const [mapsApiKey, setMapsApiKey] = useState<string | null>(() => {
-    const viteKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-    return typeof viteKey === "string" && viteKey.trim() ? viteKey.trim() : null;
-  });
-
-  useEffect(() => {
-    if (mapsApiKey || isOffline) return;
-    let active = true;
-    fetch("/api/maps/config")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active && data?.apiKey && typeof data.apiKey === "string") {
-          setMapsApiKey(data.apiKey);
-        }
-      })
-      .catch(() => {
-        // Offline SVG fallback handles missing/unreachable key cleanly
-      });
-    return () => {
-      active = false;
-    };
-  }, [mapsApiKey, isOffline]);
+  // Resolve the Google Maps API key once from the build-time env var.
+  // If not set, PestAlertMap automatically falls back to the Leaflet/OSM map.
+  const viteKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+  const mapsApiKey: string | null =
+    typeof viteKey === "string" && viteKey.trim() ? viteKey.trim() : null;
 
   const [focusRegionId, setFocusRegionId] = useState<string>("all");
   const [diseaseFilter, setDiseaseFilter] = useState<PestDiseaseCategory | "all">("all");

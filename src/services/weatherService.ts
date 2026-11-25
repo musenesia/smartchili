@@ -269,22 +269,6 @@ export async function fetchLocalWeatherReport(params: {
   const res = await fetch(url);
   const payload = await res.json().catch(() => ({}));
 
-  if (
-    res.status === 429 ||
-    payload?.status === "RESOURCE_EXHAUSTED" ||
-    payload?.error?.status === "RESOURCE_EXHAUSTED"
-  ) {
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("gmp-quota-exceeded"));
-    }
-    throw new Error(
-      payload?.error ||
-        (isEn
-          ? "Google Maps Platform quota reached."
-          : "Kuota Google Maps Platform tercapai.")
-    );
-  }
-
   if (!res.ok) {
     throw new Error(
       payload?.error ||

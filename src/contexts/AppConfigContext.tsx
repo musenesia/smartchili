@@ -17,7 +17,6 @@ export interface AppConfigContextValue {
   simulateOffline: boolean;
   effectiveOffline: boolean;
   nanoStatusLabel: string;
-  gmpQuotaExceeded: boolean;
   setLanguage: (lang: AppLanguage) => void;
   setTheme: (theme: ThemeMode) => void;
   setSimulateOffline: (val: boolean) => void;
@@ -39,7 +38,6 @@ export function AppConfigProvider({ children }: { children: React.ReactNode }) {
       ? "Checking on-device AI capability..."
       : "Memeriksa kemampuan AI perangkat..."
   );
-  const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -60,16 +58,13 @@ export function AppConfigProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const handleOnline = () => setBrowserOnline(true);
     const handleOffline = () => setBrowserOnline(false);
-    const handleQuotaExceeded = () => setGmpQuotaExceeded(true);
 
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
-    window.addEventListener("gmp-quota-exceeded", handleQuotaExceeded);
 
     return () => {
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
-      window.removeEventListener("gmp-quota-exceeded", handleQuotaExceeded);
     };
   }, []);
 
@@ -98,7 +93,6 @@ export function AppConfigProvider({ children }: { children: React.ReactNode }) {
       simulateOffline,
       effectiveOffline,
       nanoStatusLabel,
-      gmpQuotaExceeded,
       setLanguage,
       setTheme,
       setSimulateOffline,
@@ -110,7 +104,6 @@ export function AppConfigProvider({ children }: { children: React.ReactNode }) {
       simulateOffline,
       effectiveOffline,
       nanoStatusLabel,
-      gmpQuotaExceeded,
       setLanguage,
       setTheme,
       setSimulateOffline,

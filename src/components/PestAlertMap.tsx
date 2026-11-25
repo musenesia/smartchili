@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   APIProvider,
   APILoadingStatus,
@@ -13,6 +13,17 @@ import {
   useMap,
   type MapMouseEvent,
 } from "@vis.gl/react-google-maps";
+import {
+  MapContainer,
+  TileLayer,
+  Marker,
+  Popup,
+  Circle as LeafletCircle,
+  useMap as useLeafletMap,
+  useMapEvents,
+} from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 import { CheckCircle2, Crosshair, MapPin, ShieldAlert, X } from "lucide-react";
 import {
   CHILI_SENTRA_REGIONS,
@@ -28,6 +39,20 @@ import type {
   ThemeMode,
 } from "../types";
 
+// ---------------------------------------------------------------------------
+// Fix Leaflet's default icon path broken by bundlers
+// ---------------------------------------------------------------------------
+delete (L.Icon.Default.prototype as any)._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl:
+    "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+});
+
+// ---------------------------------------------------------------------------
+// Shared prop types
+// ---------------------------------------------------------------------------
 interface PestAlertMapProps {
   language: AppLanguage;
   theme: ThemeMode;
@@ -54,19 +79,21 @@ function getSeverityLabel(
   return isEn ? "Low" : "Ringan";
 }
 
+// ===========================================================================
+// GOOGLE MAPS PATH (unchanged)
+// ===========================================================================
+
 function MapCameraController({
   focusCenter,
 }: {
   focusCenter: { lat: number; lng: number; zoom: number; nonce: number };
 }) {
   const map = useMap();
-
   useEffect(() => {
     if (!map) return;
     map.panTo({ lat: focusCenter.lat, lng: focusCenter.lng });
     map.setZoom(focusCenter.zoom);
   }, [map, focusCenter.lat, focusCenter.lng, focusCenter.zoom, focusCenter.nonce]);
-
   return null;
 }
 
@@ -88,7 +115,13 @@ function ReportAdvancedMarker({
   const [markerRef, marker] = useAdvancedMarkerRef();
   const meta = PEST_DISEASE_META[report.diseaseKey];
   const scale =
-    isSelected ? 1.24 : report.severity === "severe" ? 1.12 : report.severity === "moderate" ? 1.0 : 0.88;
+    isSelected
+      ? 1.24
+      : report.severity === "severe"
+      ? 1.12
+      : report.severity === "moderate"
+      ? 1.0
+      : 0.88;
 
   return (
     <AdvancedMarker
@@ -133,7 +166,10 @@ function InteractiveGoogleOutbreakMap({
   const [activeMarker, setActiveMarker] = useState<AdvancedMarkerEl>(null);
 
   useEffect(() => {
-    if (status === APILoadingStatus.FAILED || status === APILoadingStatus.AUTH_FAILURE) {
+    if (
+      status === APILoadingStatus.FAILED ||
+      status === APILoadingStatus.AUTH_FAILURE
+    ) {
       onFallbackNeeded();
     }
   }, [status, onFallbackNeeded]);
@@ -166,7 +202,10 @@ function InteractiveGoogleOutbreakMap({
       {pickLocationMode && (
         <div className="pointer-events-none absolute top-3 left-1/2 z-20 max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-lg border border-[#15803D] bg-white/95 px-3 py-2 text-center text-xs font-semibold text-[#14532D] shadow-sm dark:border-[#4ADE80] dark:bg-[#121813]/95 dark:text-emerald-200">
           <span className="inline-flex items-center justify-center gap-1.5 sm:whitespace-nowrap">
-            <Crosshair className="h-3.5 w-3.5 shrink-0 text-[#15803D] dark:text-[#4ADE80]" aria-hidden="true" />
+            <Crosshair
+              className="h-3.5 w-3.5 shrink-0 text-[#15803D] dark:text-[#4ADE80]"
+              aria-hidden="true"
+            />
             <span>
               {isEn
                 ? "Click anywhere on the map to place your outbreak pin"
@@ -191,7 +230,6 @@ function InteractiveGoogleOutbreakMap({
       >
         <MapCameraController focusCenter={focusCenter} />
 
-        {/* Regional outbreak radius overlays */}
         {clusters.map((cluster) => {
           const strokeColor =
             cluster.tier === "critical"
@@ -200,8 +238,11 @@ function InteractiveGoogleOutbreakMap({
               ? "#D97706"
               : "#15803D";
           const fillOpacity =
-            cluster.tier === "critical" ? 0.16 : cluster.tier === "elevated" ? 0.12 : 0.06;
-
+            cluster.tier === "critical"
+              ? 0.16
+              : cluster.tier === "elevated"
+              ? 0.12
+              : 0.06;
           return (
             <Circle
               key={`cluster-${cluster.regionId}`}
@@ -217,7 +258,6 @@ function InteractiveGoogleOutbreakMap({
           );
         })}
 
-        {/* User GPS beacon marker */}
         {userCoords && (
           <AdvancedMarker
             position={{ lat: userCoords.lat, lng: userCoords.lng }}
@@ -230,20 +270,25 @@ function InteractiveGoogleOutbreakMap({
           </AdvancedMarker>
         )}
 
-        {/* Picked draft marker when creating a new report */}
         {pickedCoords && (
           <AdvancedMarker
             position={{ lat: pickedCoords.lat, lng: pickedCoords.lng }}
             zIndex={950}
-            title={isEn ? "Selected Report Location" : "Titik Laporan Dipilih"}
+            title={
+              isEn ? "Selected Report Location" : "Titik Laporan Dipilih"
+            }
           >
-            <Pin background="#15803D" borderColor="#14532D" glyphColor="#FFFFFF" scale={1.15}>
+            <Pin
+              background="#15803D"
+              borderColor="#14532D"
+              glyphColor="#FFFFFF"
+              scale={1.15}
+            >
               <MapPin className="h-3.5 w-3.5 text-white" aria-hidden="true" />
             </Pin>
           </AdvancedMarker>
         )}
 
-        {/* Disease outbreak markers sorted north->south */}
         {sortedReports.map((report, idx) => (
           <ReportAdvancedMarker
             key={report.id}
@@ -258,11 +303,14 @@ function InteractiveGoogleOutbreakMap({
           />
         ))}
 
-        {/* Interactive InfoWindow for selected marker */}
         {selectedReport && (
           <InfoWindow
             anchor={activeMarker || undefined}
-            position={!activeMarker ? { lat: selectedReport.lat, lng: selectedReport.lng } : undefined}
+            position={
+              !activeMarker
+                ? { lat: selectedReport.lat, lng: selectedReport.lng }
+                : undefined
+            }
             onCloseClick={() => {
               onSelectReport(null);
               setActiveMarker(null);
@@ -281,7 +329,6 @@ function InteractiveGoogleOutbreakMap({
                   </p>
                 </div>
               </div>
-
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-medium text-[#465148]">
                 <span
                   className={
@@ -311,7 +358,6 @@ function InteractiveGoogleOutbreakMap({
                     : `${daysBetweenIsoAndToday(selectedReport.reportedDate)}h lalu`}
                 </span>
               </div>
-
               {selectedReport.verifiedByAgronomist && (
                 <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#15803D]">
                   <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
@@ -320,7 +366,6 @@ function InteractiveGoogleOutbreakMap({
                   </span>
                 </p>
               )}
-
               {selectedReport.notes && (
                 <p className="text-xs leading-relaxed text-[#334036]">
                   {selectedReport.notes}
@@ -334,11 +379,323 @@ function InteractiveGoogleOutbreakMap({
   );
 }
 
-/**
- * Offline & quota-resilient interactive Indonesia regional radar fallback.
- * Uses Indonesia archipelago bounding box projection (95°E..120°E, 6°N..11°S)
- * so rural farmers in dead zones can still inspect cluster radii & reports.
- */
+// ===========================================================================
+// LEAFLET FALLBACK PATH
+// Renders an OpenStreetMap tile-based interactive map with the same visual
+// language (cluster rings, severity markers, GPS beacon, pick-location mode).
+// ===========================================================================
+
+/** Re-centres the Leaflet map whenever focusCenter changes. */
+function LeafletCameraController({
+  focusCenter,
+}: {
+  focusCenter: { lat: number; lng: number; zoom: number; nonce: number };
+}) {
+  const map = useLeafletMap();
+  const prevNonce = useRef(-1);
+  useEffect(() => {
+    if (focusCenter.nonce === prevNonce.current) return;
+    prevNonce.current = focusCenter.nonce;
+    map.setView([focusCenter.lat, focusCenter.lng], focusCenter.zoom, {
+      animate: true,
+    });
+  }, [map, focusCenter.lat, focusCenter.lng, focusCenter.zoom, focusCenter.nonce]);
+  return null;
+}
+
+/** Captures map clicks for pick-location mode. */
+function LeafletClickCapture({
+  pickLocationMode,
+  onMapPickLocation,
+  onDeselect,
+}: {
+  pickLocationMode: boolean;
+  onMapPickLocation: (coords: { lat: number; lng: number }) => void;
+  onDeselect: () => void;
+}) {
+  useMapEvents({
+    click(e) {
+      if (pickLocationMode) {
+        onMapPickLocation({
+          lat: Math.round(e.latlng.lat * 10000) / 10000,
+          lng: Math.round(e.latlng.lng * 10000) / 10000,
+        });
+      } else {
+        onDeselect();
+      }
+    },
+  });
+  return null;
+}
+
+/** Build a coloured SVG div-icon for a pest report marker. */
+function buildReportIcon(
+  pinBg: string,
+  shortCode: string,
+  isSelected: boolean,
+  severity: RegionalPestReport["severity"]
+): L.DivIcon {
+  const size = isSelected ? 32 : severity === "severe" ? 28 : severity === "moderate" ? 24 : 20;
+  const border = isSelected ? "#141A15" : "#FFFFFF";
+  return L.divIcon({
+    className: "",
+    html: `<div style="
+      width:${size}px;height:${size}px;
+      background:${pinBg};
+      border:2px solid ${border};
+      border-radius:50% 50% 50% 0;
+      transform:rotate(-45deg);
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 1px 4px rgba(0,0,0,0.35);
+    "><span style="
+      transform:rotate(45deg);
+      font-size:8px;font-weight:800;color:#fff;
+      letter-spacing:-0.5px;
+    ">${shortCode}</span></div>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size],
+    popupAnchor: [0, -size],
+  });
+}
+
+/** GPS beacon marker icon. */
+const gpsBeaconIcon = L.divIcon({
+  className: "",
+  html: `<div style="
+    width:20px;height:20px;
+    background:#15803D;border:3px solid white;
+    border-radius:50%;box-shadow:0 0 0 4px rgba(21,128,61,0.25);
+  "></div>`,
+  iconSize: [20, 20],
+  iconAnchor: [10, 10],
+});
+
+/** Picked-pin marker icon. */
+const pickedPinIcon = L.divIcon({
+  className: "",
+  html: `<div style="
+    width:18px;height:18px;
+    background:#15803D;border:2px solid #14532D;
+    border-radius:50% 50% 50% 0;transform:rotate(-45deg);
+    box-shadow:0 1px 4px rgba(0,0,0,0.35);
+  "></div>`,
+  iconSize: [18, 18],
+  iconAnchor: [9, 18],
+});
+
+function LeafletOutbreakMap({
+  language,
+  theme,
+  reports,
+  clusters,
+  selectedReportId,
+  onSelectReport,
+  focusCenter,
+  userCoords,
+  pickLocationMode,
+  pickedCoords,
+  onMapPickLocation,
+}: Omit<PestAlertMapProps, "isOffline" | "mapsApiKey">) {
+  const isEn = language === "en";
+
+  // Pure OpenStreetMap tiles — completely free, no API key required.
+  // We use the same URL for both light and dark; dark mode is handled by a
+  // CSS invert filter on the tile layer instead of a separate tile provider.
+  const tileUrl = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+  const tileAttribution =
+    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
+  const selectedReport = reports.find((r) => r.id === selectedReportId) || null;
+
+  return (
+    <div className="relative h-[340px] w-full overflow-hidden rounded-xl border border-[#E2E6DF] bg-[#ECEFE9] dark:border-[#263228] dark:bg-[#0F1410] sm:h-[440px] lg:h-[540px]">
+      {/* Pick-location overlay hint */}
+      {pickLocationMode && (
+        <div className="pointer-events-none absolute top-3 left-1/2 z-[1000] max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-lg border border-[#15803D] bg-white/95 px-3 py-2 text-center text-xs font-semibold text-[#14532D] shadow-sm dark:border-[#4ADE80] dark:bg-[#121813]/95 dark:text-emerald-200">
+          <span className="inline-flex items-center justify-center gap-1.5 sm:whitespace-nowrap">
+            <Crosshair
+              className="h-3.5 w-3.5 shrink-0 text-[#15803D] dark:text-[#4ADE80]"
+              aria-hidden="true"
+            />
+            <span>
+              {isEn
+                ? "Click anywhere on the map to place your outbreak pin"
+                : "Klik di peta untuk menentukan titik koordinat laporan kebun"}
+            </span>
+          </span>
+        </div>
+      )}
+
+      {/* Attribution badge */}
+      <div className="absolute bottom-6 left-2 z-[999] rounded bg-white/80 px-1.5 py-0.5 text-[10px] text-[#465148] dark:bg-black/60 dark:text-[#B8C4BA]">
+        Map: OpenStreetMap
+      </div>
+
+      <MapContainer
+        center={[INDONESIA_OVERVIEW_CENTER.lat, INDONESIA_OVERVIEW_CENTER.lng]}
+        zoom={INDONESIA_OVERVIEW_CENTER.zoom}
+        style={{ height: "100%", width: "100%" }}
+        className={pickLocationMode ? "cursor-crosshair" : ""}
+        zoomControl={true}
+      >
+        <TileLayer url={tileUrl} attribution={tileAttribution}
+          className={theme === "dark" ? "[filter:invert(1)_hue-rotate(180deg)_brightness(0.85)_contrast(0.9)]" : ""}
+        />
+
+        <LeafletCameraController focusCenter={focusCenter} />
+        <LeafletClickCapture
+          pickLocationMode={pickLocationMode}
+          onMapPickLocation={onMapPickLocation}
+          onDeselect={() => onSelectReport(null)}
+        />
+
+        {/* Cluster radius rings */}
+        {clusters.map((cluster) => {
+          const color =
+            cluster.tier === "critical"
+              ? "#DC2626"
+              : cluster.tier === "elevated"
+              ? "#D97706"
+              : "#15803D";
+          return (
+            <LeafletCircle
+              key={`lf-cluster-${cluster.regionId}`}
+              center={[cluster.lat, cluster.lng]}
+              radius={cluster.radiusMeters}
+              pathOptions={{
+                color,
+                weight: cluster.tier === "critical" ? 2 : 1.5,
+                opacity: 0.7,
+                fillColor: color,
+                fillOpacity:
+                  cluster.tier === "critical"
+                    ? 0.16
+                    : cluster.tier === "elevated"
+                    ? 0.12
+                    : 0.06,
+              }}
+            />
+          );
+        })}
+
+        {/* GPS beacon */}
+        {userCoords && (
+          <Marker
+            position={[userCoords.lat, userCoords.lng]}
+            icon={gpsBeaconIcon}
+            zIndexOffset={900}
+          >
+            <Popup>
+              <span className="text-xs font-semibold">
+                {isEn ? "Your Farm GPS Location" : "Lokasi GPS Kebun Anda"}
+              </span>
+            </Popup>
+          </Marker>
+        )}
+
+        {/* Draft picked-pin */}
+        {pickedCoords && (
+          <Marker
+            position={[pickedCoords.lat, pickedCoords.lng]}
+            icon={pickedPinIcon}
+            zIndexOffset={950}
+          >
+            <Popup>
+              <span className="text-xs">
+                {isEn ? "Selected Report Location" : "Titik Laporan Dipilih"}
+              </span>
+            </Popup>
+          </Marker>
+        )}
+
+        {/* Outbreak report markers */}
+        {reports.map((report) => {
+          const meta = PEST_DISEASE_META[report.diseaseKey];
+          const isSelected = selectedReportId === report.id;
+          const icon = buildReportIcon(
+            meta.pinBg,
+            meta.shortCode,
+            isSelected,
+            report.severity
+          );
+          return (
+            <Marker
+              key={report.id}
+              position={[report.lat, report.lng]}
+              icon={icon}
+              zIndexOffset={isSelected ? 999 : 10}
+              eventHandlers={{
+                click: () => onSelectReport(report.id),
+              }}
+            >
+              {/* Leaflet Popup — shown when marker is clicked */}
+              <Popup
+                onOpen={() => onSelectReport(report.id)}
+                onClose={() => {
+                  if (selectedReportId === report.id) onSelectReport(null);
+                }}
+              >
+                <div className="min-w-[200px] space-y-1.5 p-0.5 text-[#141A15]">
+                  <p className="text-xs font-bold leading-snug">
+                    {isEn ? meta.labelEn : meta.labelId}
+                  </p>
+                  <p className="text-[11px] text-[#576359]">
+                    {report.reporterLabel} · {report.regionLabel}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium text-[#465148]">
+                    <span
+                      className={
+                        report.severity === "severe"
+                          ? "font-bold text-[#DC2626]"
+                          : report.severity === "moderate"
+                          ? "font-bold text-[#D97706]"
+                          : "font-bold text-[#15803D]"
+                      }
+                    >
+                      {getSeverityLabel(report.severity, language)}
+                    </span>
+                    <span>·</span>
+                    <span className="font-mono tabular-nums">
+                      {report.affectedHectares} ha
+                    </span>
+                    <span>·</span>
+                    <span>{getVarietyShortLabel(report.varietyId)}</span>
+                    <span>·</span>
+                    <span>
+                      {daysBetweenIsoAndToday(report.reportedDate) === 0
+                        ? isEn
+                          ? "Today"
+                          : "Hari ini"
+                        : isEn
+                        ? `${daysBetweenIsoAndToday(report.reportedDate)}d ago`
+                        : `${daysBetweenIsoAndToday(report.reportedDate)}h lalu`}
+                    </span>
+                  </div>
+                  {report.verifiedByAgronomist && (
+                    <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#15803D]">
+                      <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                      {isEn ? "Agronomist verified" : "Terverifikasi agronomis"}
+                    </p>
+                  )}
+                  {report.notes && (
+                    <p className="text-xs leading-relaxed text-[#334036]">
+                      {report.notes}
+                    </p>
+                  )}
+                </div>
+              </Popup>
+            </Marker>
+          );
+        })}
+      </MapContainer>
+    </div>
+  );
+}
+
+// ===========================================================================
+// SVG OFFLINE FALLBACK (unchanged from original)
+// ===========================================================================
+
 function OfflineRegionalMapFallback({
   language,
   reports,
@@ -363,7 +720,6 @@ function OfflineRegionalMapFallback({
   const isEn = language === "en";
   const selectedReport = reports.find((r) => r.id === selectedReportId) || null;
 
-  // Map Indonesia primary chili belt (Sumatra–Java–Bali–Lombok): lng 95..118, lat 5.5..-9.5
   const MIN_LNG = 95.5;
   const MAX_LNG = 116.5;
   const MAX_LAT = 5.5;
@@ -397,7 +753,10 @@ function OfflineRegionalMapFallback({
     <div className="relative flex h-[340px] w-full flex-col justify-between overflow-hidden rounded-xl border border-[#E2E6DF] bg-[#F1F5F0] p-3.5 dark:border-[#263228] dark:bg-[#101611] sm:h-[440px] sm:p-4 lg:h-[540px]">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="inline-flex items-center gap-1.5 font-semibold text-[#141A15] dark:text-[#EDF2EE]">
-          <ShieldAlert className="h-3.5 w-3.5 text-[#D97706]" aria-hidden="true" />
+          <ShieldAlert
+            className="h-3.5 w-3.5 text-[#D97706]"
+            aria-hidden="true"
+          />
           {reasonLabel}
         </span>
         <span className="font-mono text-[11px] tabular-nums text-[#576359] dark:text-[#98A69A]">
@@ -419,7 +778,6 @@ function OfflineRegionalMapFallback({
               : "Peta koordinat wabah hama & penyakit cabai regional Indonesia"
           }
         >
-          {/* Subtle coordinate grid */}
           {[100, 200, 300].map((y) => (
             <line
               key={`h-${y}`}
@@ -444,8 +802,6 @@ function OfflineRegionalMapFallback({
               strokeDasharray="4 6"
             />
           ))}
-
-          {/* Stylized Sumatra & Java island silhouettes for spatial orientation */}
           <path
             d="M 85 45 L 195 155 L 255 245 L 230 260 L 145 170 L 65 65 Z"
             fill="currentColor"
@@ -462,7 +818,6 @@ function OfflineRegionalMapFallback({
             className="text-[#D4E0D1] dark:text-[#1C271E]"
           />
 
-          {/* Sentra hub labels */}
           {CHILI_SENTRA_REGIONS.map((hub) => {
             const pt = project(hub.lat, hub.lng);
             return (
@@ -482,10 +837,14 @@ function OfflineRegionalMapFallback({
             );
           })}
 
-          {/* Outbreak cluster radius rings */}
           {clusters.map((cluster) => {
             const pt = project(cluster.lat, cluster.lng);
-            const r = cluster.tier === "critical" ? 32 : cluster.tier === "elevated" ? 23 : 15;
+            const r =
+              cluster.tier === "critical"
+                ? 32
+                : cluster.tier === "elevated"
+                ? 23
+                : 15;
             const color =
               cluster.tier === "critical"
                 ? "#DC2626"
@@ -507,7 +866,6 @@ function OfflineRegionalMapFallback({
             );
           })}
 
-          {/* Picked custom pin */}
           {pickedCoords && (
             <g>
               {(() => {
@@ -526,12 +884,12 @@ function OfflineRegionalMapFallback({
             </g>
           )}
 
-          {/* Individual report pins */}
           {reports.map((report) => {
             const pt = project(report.lat, report.lng);
             const meta = PEST_DISEASE_META[report.diseaseKey];
             const isSelected = selectedReportId === report.id;
-            const radius = isSelected ? 9 : report.severity === "severe" ? 7 : 5.5;
+            const radius =
+              isSelected ? 9 : report.severity === "severe" ? 7 : 5.5;
             return (
               <g
                 key={`svg-pin-${report.id}`}
@@ -570,7 +928,9 @@ function OfflineRegionalMapFallback({
               <button
                 type="button"
                 onClick={() => onSelectReport(null)}
-                aria-label={isEn ? "Close report details" : "Tutup detail laporan"}
+                aria-label={
+                  isEn ? "Close report details" : "Tutup detail laporan"
+                }
                 className="rounded p-1 text-[#576359] hover:bg-[#ECEFE9] dark:text-[#98A69A] dark:hover:bg-[#1F2920]"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
@@ -592,24 +952,21 @@ function OfflineRegionalMapFallback({
   );
 }
 
+// ===========================================================================
+// OUTER SHELL — decides which map to render
+//
+// Priority:
+//   1. Google Maps  — when mapsApiKey is set and not yet failed
+//   2. Leaflet      — when online but no key (or GMP failed at runtime)
+//   3. SVG offline  — when isOffline is true (no network at all)
+// ===========================================================================
 export const PestAlertMap = memo(function PestAlertMap(props: PestAlertMapProps) {
   const { isOffline, mapsApiKey, language } = props;
   const isEn = language === "en";
   const [mapsFailed, setMapsFailed] = useState(false);
 
-  if (isOffline || !mapsApiKey || mapsFailed) {
-    const reasonLabel = isOffline
-      ? isEn
-        ? "Offline Field Radar Mode"
-        : "Mode Radar Lapangan Luring"
-      : mapsFailed
-      ? isEn
-        ? "Offline Coordinate Radar Fallback"
-        : "Cadangan Radar Koordinat"
-      : isEn
-      ? "Regional Coordinate Radar"
-      : "Radar Koordinat Sentra Cabai";
-
+  // ── Completely offline: show SVG fallback ──────────────────────────────
+  if (isOffline) {
     return (
       <OfflineRegionalMapFallback
         language={props.language}
@@ -620,32 +977,52 @@ export const PestAlertMap = memo(function PestAlertMap(props: PestAlertMapProps)
         pickLocationMode={props.pickLocationMode}
         pickedCoords={props.pickedCoords}
         onMapPickLocation={props.onMapPickLocation}
-        reasonLabel={reasonLabel}
+        reasonLabel={isEn ? "Offline Field Radar Mode" : "Mode Radar Lapangan Luring"}
       />
     );
   }
 
+  // ── Online + valid key + not yet failed: Google Maps ───────────────────
+  if (mapsApiKey && !mapsFailed) {
+    return (
+      <APIProvider
+        apiKey={mapsApiKey}
+        libraries={["marker"]}
+        language={language}
+        region="ID"
+      >
+        <InteractiveGoogleOutbreakMap
+          language={props.language}
+          theme={props.theme}
+          reports={props.reports}
+          clusters={props.clusters}
+          selectedReportId={props.selectedReportId}
+          onSelectReport={props.onSelectReport}
+          focusCenter={props.focusCenter}
+          userCoords={props.userCoords}
+          pickLocationMode={props.pickLocationMode}
+          pickedCoords={props.pickedCoords}
+          onMapPickLocation={props.onMapPickLocation}
+          onFallbackNeeded={() => setMapsFailed(true)}
+        />
+      </APIProvider>
+    );
+  }
+
+  // ── Online but no key (or GMP runtime failure): Leaflet / OSM ──────────
   return (
-    <APIProvider
-      apiKey={mapsApiKey}
-      libraries={["marker"]}
-      language={language}
-      region="ID"
-    >
-      <InteractiveGoogleOutbreakMap
-        language={props.language}
-        theme={props.theme}
-        reports={props.reports}
-        clusters={props.clusters}
-        selectedReportId={props.selectedReportId}
-        onSelectReport={props.onSelectReport}
-        focusCenter={props.focusCenter}
-        userCoords={props.userCoords}
-        pickLocationMode={props.pickLocationMode}
-        pickedCoords={props.pickedCoords}
-        onMapPickLocation={props.onMapPickLocation}
-        onFallbackNeeded={() => setMapsFailed(true)}
-      />
-    </APIProvider>
+    <LeafletOutbreakMap
+      language={props.language}
+      theme={props.theme}
+      reports={props.reports}
+      clusters={props.clusters}
+      selectedReportId={props.selectedReportId}
+      onSelectReport={props.onSelectReport}
+      focusCenter={props.focusCenter}
+      userCoords={props.userCoords}
+      pickLocationMode={props.pickLocationMode}
+      pickedCoords={props.pickedCoords}
+      onMapPickLocation={props.onMapPickLocation}
+    />
   );
 });
