@@ -19,7 +19,7 @@ import { app } from "./firebase";
  * Firebase App Check.
  *
  * If this model is unavailable in your Firebase AI Logic project, switch it to a
- * listed model (e.g. "gemini-2.5-flash"). It is a single constant on purpose.
+ * listed model (e.g. "gemini-3.8-flash" or "gemini-3.5-flash-lite"). It is a single constant on purpose.
  */
 export const CLOUD_MODEL = "gemini-4-hydrogen";
 
