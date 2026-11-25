@@ -21,6 +21,12 @@ import type {
   PlantingRecord,
   PlantScanRecord,
 } from "../types";
+import { runCloudStructured, runOnDeviceText } from "./firebaseAi";
+import {
+  buildMarketAdvisorPlan,
+  buildPlantDoctorPlan,
+  buildPlantingInsightsPlan,
+} from "./aiPrompts";
 
 export interface DeviceCapabilityInfo {
   nanoSupported: boolean;
@@ -221,24 +227,16 @@ async function runOnDeviceNanoPlantExplanation(
   symptomNotes: string,
   lang: AppLanguage
 ): Promise<string | null> {
-  const factory = getNanoFactory();
-  if (!factory) return null;
-  try {
-    const isEn = lang === "en";
-    const session = await factory.create({
-      systemPrompt: isEn
-        ? "You are SmartChilli field assistant. Explain this chili plant diagnosis in 2 very simple, friendly English sentences for farmers."
-        : "Anda adalah asisten lapangan SmartChilli. Jelaskan diagnosis tanaman cabai dalam 2 kalimat Bahasa Indonesia yang sangat sederhana dan ramah untuk petani.",
-    });
-    const prompt = isEn
-      ? `Variety: ${varietyLabel}. Organ: ${organType}. Initial finding: ${baseDiagnosis.diagnosisName} (Severity: ${baseDiagnosis.severityLevel}). Notes: ${symptomNotes || "none"}. Summarize practical next steps without unnecessary spraying in 2 sentences.`
-      : `Varietas: ${varietyLabel}. Bagian: ${organType}. Dugaan awal: ${baseDiagnosis.diagnosisName} (Tingkat: ${baseDiagnosis.severityLevel}). Catatan petani: ${symptomNotes || "tidak ada"}. Ringkas saran praktis tanpa menyemprot berlebihan dalam 2 kalimat.`;
-    const text = await session.prompt(prompt);
-    session.destroy?.();
-    return text?.trim() || null;
-  } catch {
-    return null;
-  }
+  const isEn = lang === "en";
+  const systemPrompt = isEn
+    ? "You are SmartChilli field assistant. Explain this chili plant diagnosis in 2 very simple, friendly English sentences for farmers."
+    : "Anda adalah asisten lapangan SmartChilli. Jelaskan diagnosis tanaman cabai dalam 2 kalimat Bahasa Indonesia yang sangat sederhana dan ramah untuk petani.";
+  const prompt = isEn
+    ? `Variety: ${varietyLabel}. Organ: ${organType}. Initial finding: ${baseDiagnosis.diagnosisName} (Severity: ${baseDiagnosis.severityLevel}). Notes: ${symptomNotes || "none"}. Summarize practical next steps without unnecessary spraying in 2 sentences.`
+    : `Varietas: ${varietyLabel}. Bagian: ${organType}. Dugaan awal: ${baseDiagnosis.diagnosisName} (Tingkat: ${baseDiagnosis.severityLevel}). Catatan petani: ${symptomNotes || "tidak ada"}. Ringkas saran praktis tanpa menyemprot berlebihan dalam 2 kalimat.`;
+  // On-device summary via Firebase AI Logic (Gemini Nano). Returns null (→ local
+  // cached triage) when Nano is unavailable.
+  return runOnDeviceText(prompt, systemPrompt);
 }
 
 export interface PlantDoctorInput {
@@ -251,6 +249,7 @@ export interface PlantDoctorInput {
   isOffline: boolean;
   preferOnDevice: boolean;
   language?: AppLanguage;
+  signal?: AbortSignal;
 }
 
 export interface PlantDoctorOutput {
@@ -322,45 +321,42 @@ export async function diagnoseChiliPlant(input: PlantDoctorInput): Promise<Plant
   }
 
   const { base64, mimeType } = await imageUrlToBase64(input.imageSrc);
-  const response = await fetch("/api/plant-doctor", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      imageBase64: base64,
-      mimeType,
-      organType: input.organType,
-      symptomNotes: input.symptomNotes,
-      variety: varietyName,
-      language: lang,
-    }),
+  const plan = buildPlantDoctorPlan({
+    variety: varietyName,
+    organType: input.organType,
+    symptomNotes: input.symptomNotes,
+    lang,
   });
 
-  const payload = (await response.json()) as {
-    engine?: InferenceEngine;
-    routeReason?: string;
-    result?: PlantDiagnosisResult;
-    error?: string;
-  };
-
-  if (!response.ok || !payload.result) {
+  let diagnosis: PlantDiagnosisResult;
+  try {
+    const cloud = await runCloudStructured({
+      prompt: plan.prompt,
+      systemInstruction: plan.systemInstruction,
+      responseSchema: plan.responseSchema,
+      thinkingLevel: "LOW",
+      image: { base64, mimeType },
+      signal: input.signal,
+    });
+    diagnosis = JSON.parse(cloud.text || "{}") as PlantDiagnosisResult;
+  } catch (err) {
     throw new Error(
-      payload.error ||
-        (isEn
-          ? "Failed to analyze photo via cloud fallback."
-          : "Gagal memproses foto melalui fallback awan.")
+      err instanceof Error && err.message
+        ? err.message
+        : isEn
+        ? "Failed to analyze photo via cloud fallback."
+        : "Gagal memproses foto melalui fallback awan."
     );
   }
 
   return {
     engine: "cloud-gemini-4-hydrogen",
     servedOnDevice: false,
-    routeReason:
-      payload.routeReason ||
-      (isEn
-        ? "Full-resolution visual analysis via automatic cloud fallback"
-        : "Analisis visual resolusi penuh otomatis melalui fallback awan"),
+    routeReason: isEn
+      ? "Full-resolution visual analysis via Firebase AI Logic cloud fallback"
+      : "Analisis visual resolusi penuh melalui fallback awan Firebase AI Logic",
     latencyMs: Math.round(performance.now() - started),
-    diagnosis: payload.result,
+    diagnosis,
     needsCloudVerification: false,
   };
 }
@@ -480,6 +476,7 @@ export interface MarketAdvisorInput {
   harvestMonthKey: string;
   isOffline: boolean;
   language?: AppLanguage;
+  signal?: AbortSignal;
 }
 
 export interface MarketAdvisorOutput {
@@ -504,43 +501,37 @@ export async function askMarketAdvisor(input: MarketAdvisorInput): Promise<Marke
       lang
     );
 
-    const factory = getNanoFactory();
-    if (factory) {
-      try {
-        const profile = getVarietyLocalized(input.activeVarietyId, lang);
-        const summaryContext = profile.series
-          .filter((s) => s.kind === "forecast")
-          .map((s) => `${s.monthLabel}: IDR ${s.forecastLowRp}-${s.forecastHighRp}/kg (${s.supplyPressure})`)
-          .join("; ");
-        const session = await factory.create({
-          systemPrompt: isEn
-            ? "You are SmartChilli price advisor. Answer in 2 simple English sentences as decision support, never as a command."
-            : "Anda asisten harga cabai SmartChilli. Jawab dalam 2 kalimat Bahasa Indonesia sederhana sebagai dukungan keputusan, bukan perintah.",
-        });
-        const nanoReply = await session.prompt(
-          isEn
-            ? `Farmer question: "${input.question}". Cached data (${profile.name}): ${summaryContext}.`
-            : `Pertanyaan petani: "${input.question}". Data tersimpan (${profile.name}): ${summaryContext}.`
-        );
-        session.destroy?.();
-        if (nanoReply?.trim()) {
-          cached.answerSimpleBahasa = nanoReply.trim();
-          return {
-            engine: "on-device-gemini-nano",
-            servedOnDevice: true,
-            routeReason: input.isOffline
-              ? isEn
-                ? "Offline — answered on-device by Gemini Nano from cached price data"
-                : "Tanpa sinyal — dijawab di perangkat oleh Gemini Nano dari data harga tersimpan"
-              : isEn
-              ? "Single-variety lookup answered quickly on-device by Gemini Nano"
-              : "Pertanyaan tunggal dijawab cepat di perangkat oleh Gemini Nano",
-            latencyMs: Math.max(15, Math.round(performance.now() - started)),
-            response: cached,
-          };
-        }
-      } catch {
-        // Fall through cleanly
+    {
+      const profile = getVarietyLocalized(input.activeVarietyId, lang);
+      const summaryContext = profile.series
+        .filter((s) => s.kind === "forecast")
+        .map((s) => `${s.monthLabel}: IDR ${s.forecastLowRp}-${s.forecastHighRp}/kg (${s.supplyPressure})`)
+        .join("; ");
+      // On-device summary via Firebase AI Logic (Gemini Nano). Returns null when
+      // Nano is unavailable, falling through to the cached local answer below.
+      const nanoReply = await runOnDeviceText(
+        isEn
+          ? `Farmer question: "${input.question}". Cached data (${profile.name}): ${summaryContext}.`
+          : `Pertanyaan petani: "${input.question}". Data tersimpan (${profile.name}): ${summaryContext}.`,
+        isEn
+          ? "You are SmartChilli price advisor. Answer in 2 simple English sentences as decision support, never as a command."
+          : "Anda asisten harga cabai SmartChilli. Jawab dalam 2 kalimat Bahasa Indonesia sederhana sebagai dukungan keputusan, bukan perintah."
+      );
+      if (nanoReply?.trim()) {
+        cached.answerSimpleBahasa = nanoReply.trim();
+        return {
+          engine: "on-device-gemini-nano",
+          servedOnDevice: true,
+          routeReason: input.isOffline
+            ? isEn
+              ? "Offline — answered on-device by Gemini Nano from cached price data"
+              : "Tanpa sinyal — dijawab di perangkat oleh Gemini Nano dari data harga tersimpan"
+            : isEn
+            ? "Single-variety lookup answered quickly on-device by Gemini Nano"
+            : "Pertanyaan tunggal dijawab cepat di perangkat oleh Gemini Nano",
+          latencyMs: Math.max(15, Math.round(performance.now() - started)),
+          response: cached,
+        };
       }
     }
 
@@ -575,47 +566,46 @@ export async function askMarketAdvisor(input: MarketAdvisorInput): Promise<Marke
 
   const activeProfile = getVarietyLocalized(input.activeVarietyId, lang);
   const selectedMonth = activeProfile.series.find((s) => s.monthKey === input.harvestMonthKey);
+  const varieties = (["cmk", "crm", "cmb"] as const).map(
+    (id) => getVarietyLocalized(id, lang).name
+  );
 
-  const res = await fetch("/api/market-advisor", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      question: input.question,
-      varieties: (["cmk", "crm", "cmb"] as const).map(
-        (id) => getVarietyLocalized(id, lang).name
-      ),
-      harvestWindowLabel: selectedMonth?.monthLabel,
-      cachedMarketContext,
-      language: lang,
-    }),
+  const plan = buildMarketAdvisorPlan({
+    question: input.question,
+    varieties,
+    harvestWindowLabel: selectedMonth?.monthLabel,
+    cachedMarketContext,
+    lang,
   });
 
-  const payload = (await res.json()) as {
-    engine?: InferenceEngine;
-    routeReason?: string;
-    result?: MarketQaResponse;
-    error?: string;
-  };
-
-  if (!res.ok || !payload.result) {
+  let result: MarketQaResponse;
+  try {
+    const cloud = await runCloudStructured({
+      prompt: plan.prompt,
+      systemInstruction: plan.systemInstruction,
+      responseSchema: plan.responseSchema,
+      thinkingLevel: "MEDIUM",
+      signal: input.signal,
+    });
+    result = JSON.parse(cloud.text || "{}") as MarketQaResponse;
+  } catch (err) {
     throw new Error(
-      payload.error ||
-        (isEn
-          ? "Failed to run market comparison in cloud."
-          : "Gagal memproses perbandingan pasar di awan.")
+      err instanceof Error && err.message
+        ? err.message
+        : isEn
+        ? "Failed to run market comparison in cloud."
+        : "Gagal memproses perbandingan pasar di awan."
     );
   }
 
   return {
     engine: "cloud-gemini-4-hydrogen",
     servedOnDevice: false,
-    routeReason:
-      payload.routeReason ||
-      (isEn
-        ? "Multi-variety / multi-month comparison routed automatically to cloud"
-        : "Pertanyaan perbandingan multi-varietas / multi-bulan dirutekan otomatis ke awan"),
+    routeReason: isEn
+      ? "Multi-variety / multi-month comparison routed via Firebase AI Logic cloud"
+      : "Pertanyaan perbandingan multi-varietas / multi-bulan dirutekan via awan Firebase AI Logic",
     latencyMs: Math.round(performance.now() - started),
-    response: payload.result,
+    response: result,
   };
 }
 
@@ -626,6 +616,7 @@ export interface PlantingInsightsInput {
   isOffline: boolean;
   preferOnDevice: boolean;
   language?: AppLanguage;
+  signal?: AbortSignal;
 }
 
 export interface PlantingInsightsOutput {
@@ -956,38 +947,32 @@ export async function generatePlantingAiInsights(
   if (input.isOffline || input.preferOnDevice) {
     const localInsight = buildLocalPlantingInsight(ctx, input.record, lang);
 
-    const factory = getNanoFactory();
-    if (factory) {
-      try {
-        const session = await factory.create({
-          systemPrompt: isEn
-            ? "You are SmartChilli cycle planner. Rewrite this planting recommendation in 2 friendly sentences for a farmer."
-            : "Anda perencana siklus tanam SmartChilli. Ringkas saran waktu tanam berikutnya dalam 2 kalimat Bahasa Indonesia yang ramah petani.",
-        });
-        const nanoSummary = await session.prompt(
-          isEn
-            ? `Block ${input.record.blockName} (${ctx.profile.name}): Recommended transplant ${localInsight.recommendedNextPlantLabel} after ${localInsight.sanitationBreakDays}d break, targeting ${localInsight.expectedHarvestWindowLabel} (${localInsight.expectedHarvestPriceRange}). Disease note: ${localInsight.diseaseHistoryAnalysis}`
-            : `Blok ${input.record.blockName} (${ctx.profile.name}): Saran tanam ${localInsight.recommendedNextPlantLabel} setelah jeda ${localInsight.sanitationBreakDays} hari, target panen ${localInsight.expectedHarvestWindowLabel} (${localInsight.expectedHarvestPriceRange}). Catatan penyakit: ${localInsight.diseaseHistoryAnalysis}`
-        );
-        session.destroy?.();
-        if (nanoSummary?.trim()) {
-          localInsight.headlineSummary = nanoSummary.trim();
-          return {
-            engine: "on-device-gemini-nano",
-            servedOnDevice: true,
-            routeReason: input.isOffline
-              ? isEn
-                ? "Offline — cycle timing synthesized on-device by Gemini Nano"
-                : "Tanpa sinyal — saran siklus disusun di perangkat oleh Gemini Nano"
-              : isEn
-              ? "On-device mode — synthesized locally by Gemini Nano"
-              : "Mode perangkat — disusun langsung di perangkat oleh Gemini Nano",
-            latencyMs: Math.max(16, Math.round(performance.now() - started)),
-            insight: localInsight,
-          };
-        }
-      } catch {
-        // Fall back cleanly to local cached insight calculation
+    {
+      // On-device summary via Firebase AI Logic (Gemini Nano). Returns null when
+      // Nano is unavailable, falling through to the cached local insight below.
+      const nanoSummary = await runOnDeviceText(
+        isEn
+          ? `Block ${input.record.blockName} (${ctx.profile.name}): Recommended transplant ${localInsight.recommendedNextPlantLabel} after ${localInsight.sanitationBreakDays}d break, targeting ${localInsight.expectedHarvestWindowLabel} (${localInsight.expectedHarvestPriceRange}). Disease note: ${localInsight.diseaseHistoryAnalysis}`
+          : `Blok ${input.record.blockName} (${ctx.profile.name}): Saran tanam ${localInsight.recommendedNextPlantLabel} setelah jeda ${localInsight.sanitationBreakDays} hari, target panen ${localInsight.expectedHarvestWindowLabel} (${localInsight.expectedHarvestPriceRange}). Catatan penyakit: ${localInsight.diseaseHistoryAnalysis}`,
+        isEn
+          ? "You are SmartChilli cycle planner. Rewrite this planting recommendation in 2 friendly sentences for a farmer."
+          : "Anda perencana siklus tanam SmartChilli. Ringkas saran waktu tanam berikutnya dalam 2 kalimat Bahasa Indonesia yang ramah petani."
+      );
+      if (nanoSummary?.trim()) {
+        localInsight.headlineSummary = nanoSummary.trim();
+        return {
+          engine: "on-device-gemini-nano",
+          servedOnDevice: true,
+          routeReason: input.isOffline
+            ? isEn
+              ? "Offline — cycle timing synthesized on-device by Gemini Nano"
+              : "Tanpa sinyal — saran siklus disusun di perangkat oleh Gemini Nano"
+            : isEn
+            ? "On-device mode — synthesized locally by Gemini Nano"
+            : "Mode perangkat — disusun langsung di perangkat oleh Gemini Nano",
+          latencyMs: Math.max(16, Math.round(performance.now() - started)),
+          insight: localInsight,
+        };
       }
     }
 
@@ -1006,43 +991,41 @@ export async function generatePlantingAiInsights(
     };
   }
 
-  const res = await fetch("/api/planting-insights", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      blockSummary: ctx.blockSummary,
-      marketForecastSummary: ctx.marketForecastSummary,
-      diseaseHistorySummary: ctx.diseaseHistorySummary,
-      candidateWindowsSummary: ctx.candidateWindowsSummary,
-      language: lang,
-    }),
+  const plan = buildPlantingInsightsPlan({
+    blockSummary: ctx.blockSummary,
+    marketForecastSummary: ctx.marketForecastSummary,
+    diseaseHistorySummary: ctx.diseaseHistorySummary,
+    candidateWindowsSummary: ctx.candidateWindowsSummary,
+    lang,
   });
 
-  const payload = (await res.json()) as {
-    engine?: InferenceEngine;
-    routeReason?: string;
-    result?: PlantingAiInsightResult;
-    error?: string;
-  };
-
-  if (!res.ok || !payload.result) {
+  let result: PlantingAiInsightResult;
+  try {
+    const cloud = await runCloudStructured({
+      prompt: plan.prompt,
+      systemInstruction: plan.systemInstruction,
+      responseSchema: plan.responseSchema,
+      thinkingLevel: "MEDIUM",
+      signal: input.signal,
+    });
+    result = JSON.parse(cloud.text || "{}") as PlantingAiInsightResult;
+  } catch (err) {
     throw new Error(
-      payload.error ||
-        (isEn
-          ? "Failed to generate AI Planting Insights from cloud."
-          : "Gagal menyusun Wawasan AI Jadwal Tanam dari awan.")
+      err instanceof Error && err.message
+        ? err.message
+        : isEn
+        ? "Failed to generate AI Planting Insights from cloud."
+        : "Gagal menyusun Wawasan AI Jadwal Tanam dari awan."
     );
   }
 
   return {
     engine: "cloud-gemini-4-hydrogen",
     servedOnDevice: false,
-    routeReason:
-      payload.routeReason ||
-      (isEn
-        ? "Full block history, disease & market synthesis via Gemini cloud"
-        : "Analisis lengkap riwayat blok, penyakit & tren harga melalui awan Gemini"),
+    routeReason: isEn
+      ? "Full block history, disease & market synthesis via Firebase AI Logic cloud"
+      : "Analisis lengkap riwayat blok, penyakit & tren harga melalui awan Firebase AI Logic",
     latencyMs: Math.round(performance.now() - started),
-    insight: payload.result,
+    insight: result,
   };
 }

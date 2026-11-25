@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Camera,
@@ -115,6 +115,13 @@ export function PlantDoctorView({
     scanHistory[0] || null
   );
   const localDropRef = useRef<HTMLDivElement | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
 
   const handleFileChange = (file: File | undefined) => {
     if (!file) return;
@@ -156,6 +163,10 @@ export function PlantDoctorView({
 
   const runDiagnosis = async (forceOfflineMode?: boolean) => {
     if (!canDiagnose) return;
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setLoading(true);
     setErrorMsg(null);
     const effectiveOffline = forceOfflineMode ?? isOffline;
@@ -170,6 +181,7 @@ export function PlantDoctorView({
         isOffline: effectiveOffline,
         preferOnDevice,
         language,
+        signal: controller.signal,
       });
 
       const record: PlantScanRecord = {
@@ -217,6 +229,10 @@ export function PlantDoctorView({
 
   const verifySavedWithCloud = async (record: PlantScanRecord) => {
     if (!canDiagnose || isOffline) return;
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setLoading(true);
     setErrorMsg(null);
     try {
@@ -230,6 +246,7 @@ export function PlantDoctorView({
         isOffline: false,
         preferOnDevice: false,
         language,
+        signal: controller.signal,
       });
       const updated: PlantScanRecord = {
         ...record,

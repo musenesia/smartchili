@@ -137,17 +137,16 @@ export function QrFieldSignModal({
     return (
       <div
         key={`${forPrint ? "print" : "screen"}-${rec.id}`}
-        className={`qr-sign-card flex flex-col justify-between rounded-xl border-2 bg-white p-5 text-[#141A15] ${
-          forPrint
+        className={`qr-sign-card flex flex-col justify-between rounded-xl border-2 bg-white p-5 text-[#141A15] ${forPrint
             ? "border-[#141A15]"
             : "border-[#D7DDD4] dark:border-[#2E3C30]"
-        }`}
+          }`}
       >
         {/* Sign Header */}
         <div className="flex items-start justify-between gap-2 border-b border-[#E2E6DF] pb-3">
           <div>
             <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#15803D]">
-              SmartChilli · {isEn ? "Field Block Tag" : "Papan Blok Kebun"}
+              SmartChili · {isEn ? "Field Block Tag" : "Papan Blok Kebun"}
             </p>
             <h3 className="mt-0.5 font-display text-lg font-bold leading-tight text-[#141A15]">
               {rec.blockName}
@@ -235,30 +234,29 @@ export function QrFieldSignModal({
   const printPortal =
     typeof document !== "undefined"
       ? createPortal(
-          <div id="qr-print-portal" className="hidden bg-white text-[#141A15]">
-            <div className="mb-4 flex items-baseline justify-between border-b border-[#D7DDD4] pb-2">
-              <h1 className="font-display text-lg font-bold">
-                {isEn
-                  ? "SmartChilli Field Block QR Signs"
-                  : "SmartChilli — Papan Kode QR Blok Tanam"}
-              </h1>
-              <span className="font-mono text-xs text-[#576359]">
-                {targetRecords.length}{" "}
-                {isEn ? "sign(s)" : "papan blok"}
-              </span>
-            </div>
-            <div
-              className={`grid gap-4 ${
-                targetRecords.length === 1
-                  ? "mx-auto max-w-md grid-cols-1"
-                  : "grid-cols-2"
+        <div id="qr-print-portal" className="hidden bg-white text-[#141A15]">
+          <div className="mb-4 flex items-baseline justify-between border-b border-[#D7DDD4] pb-2">
+            <h1 className="font-display text-lg font-bold">
+              {isEn
+                ? "SmartChili Field Block QR Signs"
+                : "SmartChili — Papan Kode QR Blok Tanam"}
+            </h1>
+            <span className="font-mono text-xs text-[#576359]">
+              {targetRecords.length}{" "}
+              {isEn ? "sign(s)" : "papan blok"}
+            </span>
+          </div>
+          <div
+            className={`grid gap-4 ${targetRecords.length === 1
+                ? "mx-auto max-w-md grid-cols-1"
+                : "grid-cols-2"
               }`}
-            >
-              {targetRecords.map((rec) => renderFieldSignCard(rec, true))}
-            </div>
-          </div>,
-          document.body
-        )
+          >
+            {targetRecords.map((rec) => renderFieldSignCard(rec, true))}
+          </div>
+        </div>,
+        document.body
+      )
       : null;
 
   return (
@@ -314,11 +312,10 @@ export function QrFieldSignModal({
                 <button
                   type="button"
                   onClick={() => setMode("single")}
-                  className={`min-h-[32px] rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    mode === "single"
+                  className={`min-h-[32px] rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${mode === "single"
                       ? "bg-[#15803D] text-white dark:bg-[#1FB155] dark:text-[#07140B]"
                       : "text-[#576359] hover:text-[#141A15] dark:text-[#98A69A] dark:hover:text-[#EDF2EE]"
-                  }`}
+                    }`}
                 >
                   {isEn ? "Single Block" : "Satu Blok"}
                 </button>
@@ -326,11 +323,10 @@ export function QrFieldSignModal({
                   type="button"
                   onClick={() => setMode("batch")}
                   disabled={activeRecords.length === 0 && records.length === 0}
-                  className={`min-h-[32px] rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    mode === "batch"
+                  className={`min-h-[32px] rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${mode === "batch"
                       ? "bg-[#15803D] text-white dark:bg-[#1FB155] dark:text-[#07140B]"
                       : "text-[#576359] hover:text-[#141A15] dark:text-[#98A69A] dark:hover:text-[#EDF2EE]"
-                  }`}
+                    }`}
                 >
                   {isEn
                     ? `All Active (${activeRecords.length || records.length})`
@@ -378,7 +374,7 @@ export function QrFieldSignModal({
                   {qrImages[singleRecord.id] && (
                     <a
                       href={qrImages[singleRecord.id]}
-                      download={`smartchilli-qr-${singleRecord.blockName
+                      download={`smartchili-qr-${singleRecord.blockName
                         .toLowerCase()
                         .replace(/[^a-z0-9]+/g, "-")}.png`}
                       className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#D7DDD4] bg-white px-3 py-1 text-xs font-medium text-[#141A15] hover:border-[#15803D] hover:text-[#15803D] whitespace-nowrap shrink-0 dark:border-[#2E3C30] dark:bg-[#151C16] dark:text-[#EDF2EE]"
@@ -414,8 +410,8 @@ export function QrFieldSignModal({
                       ? `Print ${targetRecords.length} Signs`
                       : `Cetak ${targetRecords.length} Papan`
                     : isEn
-                    ? "Print Sign"
-                    : "Cetak Papan"}
+                      ? "Print Sign"
+                      : "Cetak Papan"}
                 </span>
               </button>
             </div>
@@ -431,11 +427,10 @@ export function QrFieldSignModal({
               </p>
             ) : (
               <div
-                className={`grid gap-4 ${
-                  targetRecords.length === 1
+                className={`grid gap-4 ${targetRecords.length === 1
                     ? "mx-auto max-w-lg grid-cols-1"
                     : "grid-cols-1 md:grid-cols-2"
-                }`}
+                  }`}
               >
                 {targetRecords.map((rec) => renderFieldSignCard(rec, false))}
               </div>

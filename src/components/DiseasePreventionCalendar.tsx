@@ -66,7 +66,7 @@ interface CalendarDayCell {
   }>;
 }
 
-const STORAGE_CHECKS_KEY = "smartchilli_prevention_checks_v1";
+const STORAGE_CHECKS_KEY = "smartchili_prevention_checks_v1";
 
 function loadSavedChecks(): string[] {
   try {
@@ -278,8 +278,8 @@ function buildBlockPreventionPlan(
           ? "Routine Anthracnose & Fruit Fly Check"
           : "Pemantauan Rutin Patek & Lalat Buah"
         : isEn
-        ? "Routine Aphids, Thrips & Leaf Spot Check"
-        : "Pemantauan Rutin Thrips & Bercak Daun",
+          ? "Routine Aphids, Thrips & Leaf Spot Check"
+          : "Pemantauan Rutin Thrips & Bercak Daun",
     actionKind: stageId === "panen" ? "sanitation" : "scout",
     cadenceDays: 7,
     cadenceLabel: isEn ? "Every 7 days" : "Tiap 7 hari",
@@ -328,8 +328,8 @@ export function DiseasePreventionCalendar({
     trendMode === "rainy"
       ? "rainy"
       : trendMode === "dry"
-      ? "heat"
-      : detectedRegime;
+        ? "heat"
+        : detectedRegime;
 
   const filteredRecords = useMemo(() => {
     if (selectedBlockFilter === "all") return records;
@@ -432,12 +432,11 @@ export function DiseasePreventionCalendar({
           ? "High Wet-Weather Fungal Risk"
           : "Risiko Tinggi Jamur Musim Hujan",
         detail: weatherReport
-          ? `${weatherReport.locationLabel} · ${weatherReport.precipProbPct}% ${
-              isEn ? "rain chance" : "peluang hujan"
-            }`
+          ? `${weatherReport.locationLabel} · ${weatherReport.precipProbPct}% ${isEn ? "rain chance" : "peluang hujan"
+          }`
           : isEn
-          ? "Shortened 3–5 day preventive interval for Anthracnose & Leaf Spot"
-          : "Interval pencegah dipercepat 3–5 hari untuk cegah Patek & Bercak Daun",
+            ? "Shortened 3–5 day preventive interval for Anthracnose & Leaf Spot"
+            : "Interval pencegah dipercepat 3–5 hari untuk cegah Patek & Bercak Daun",
         accentText: "text-[#B45309] dark:text-amber-300",
       };
     }
@@ -448,12 +447,11 @@ export function DiseasePreventionCalendar({
           ? "Dry / Heat Vector Alert"
           : "Waspada Hama Vektor Cuaca Panas",
         detail: weatherReport
-          ? `${weatherReport.locationLabel} · ${
-              weatherReport.currentTempC ?? "34"
-            }°C`
+          ? `${weatherReport.locationLabel} · ${weatherReport.currentTempC ?? "34"
+          }°C`
           : isEn
-          ? "Frequent 4–5 day scouting for Thrips, Mites & Leaf Curl Virus"
-          : "Patroli tiap 4–5 hari untuk Thrips, Tungau & Virus Kuning",
+            ? "Frequent 4–5 day scouting for Thrips, Mites & Leaf Curl Virus"
+            : "Patroli tiap 4–5 hari untuk Thrips, Tungau & Virus Kuning",
         accentText: "text-[#B91C1C] dark:text-red-300",
       };
     }
@@ -465,8 +463,8 @@ export function DiseasePreventionCalendar({
       detail: weatherReport
         ? `${weatherReport.locationLabel} · ${weatherReport.conditionText}`
         : isEn
-        ? "Weekly 7-day preventive scouting across active blocks"
-        : "Pemantauan pencegah rutin mingguan (7 hari) di blok aktif",
+          ? "Weekly 7-day preventive scouting across active blocks"
+          : "Pemantauan pencegah rutin mingguan (7 hari) di blok aktif",
       accentText: "text-[#15803D] dark:text-[#4ADE80]",
     };
   }, [activeRegime, weatherReport, isEn]);
@@ -548,8 +546,8 @@ export function DiseasePreventionCalendar({
                       ? "Live Weather"
                       : "Cuaca Lokal"
                     : isEn
-                    ? "Auto Season"
-                    : "Musim Otomatis",
+                      ? "Auto Season"
+                      : "Musim Otomatis",
                 },
                 { id: "rainy", label: isEn ? "Rainy" : "Hujan" },
                 { id: "dry", label: isEn ? "Hot / Dry" : "Panas / Kering" },
@@ -559,11 +557,10 @@ export function DiseasePreventionCalendar({
                 key={opt.id}
                 type="button"
                 onClick={() => setTrendMode(opt.id)}
-                className={`min-h-[32px] rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                  trendMode === opt.id
+                className={`min-h-[32px] rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${trendMode === opt.id
                     ? "bg-white text-[#141A15] shadow-xs dark:bg-[#202B22] dark:text-[#EDF2EE]"
                     : "text-[#576359] hover:text-[#141A15] dark:text-[#98A69A] dark:hover:text-[#EDF2EE]"
-                }`}
+                  }`}
               >
                 {opt.label}
               </button>
@@ -636,13 +633,12 @@ export function DiseasePreventionCalendar({
                   key={day.dateIso}
                   type="button"
                   onClick={() => setSelectedDayOffset(day.dayOffset)}
-                  className={`flex min-h-[88px] flex-col justify-between rounded-lg border p-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#15803D] ${
-                    isSelected
+                  className={`flex min-h-[88px] flex-col justify-between rounded-lg border p-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#15803D] ${isSelected
                       ? "border-[#15803D] bg-[#F0FDF4] dark:border-[#4ADE80] dark:bg-[#0D1E17]"
                       : day.tasks.length > 0
-                      ? "border-[#E2E6DF] bg-[#F8F9F7] hover:border-[#9BA59C] dark:border-[#263228] dark:bg-[#182019] dark:hover:border-[#4ADE80]/50"
-                      : "border-[#ECEFE9] bg-white hover:border-[#D7DDD4] dark:border-[#222D24] dark:bg-[#101611]"
-                  }`}
+                        ? "border-[#E2E6DF] bg-[#F8F9F7] hover:border-[#9BA59C] dark:border-[#263228] dark:bg-[#182019] dark:hover:border-[#4ADE80]/50"
+                        : "border-[#ECEFE9] bg-white hover:border-[#D7DDD4] dark:border-[#222D24] dark:bg-[#101611]"
+                    }`}
                 >
                   <div className="flex items-start justify-between gap-1">
                     <div>
@@ -660,13 +656,12 @@ export function DiseasePreventionCalendar({
 
                     {day.forecastTag && (
                       <span
-                        className={`font-mono text-[10px] tabular-nums ${
-                          day.forecastIsWet
+                        className={`font-mono text-[10px] tabular-nums ${day.forecastIsWet
                             ? "font-semibold text-[#B45309] dark:text-amber-300"
                             : day.forecastIsHot
-                            ? "font-semibold text-[#B91C1C] dark:text-red-300"
-                            : "text-[#576359] dark:text-[#98A69A]"
-                        }`}
+                              ? "font-semibold text-[#B91C1C] dark:text-red-300"
+                              : "text-[#576359] dark:text-[#98A69A]"
+                          }`}
                       >
                         {day.forecastTag}
                       </span>
@@ -680,20 +675,19 @@ export function DiseasePreventionCalendar({
                       </span>
                     ) : (
                       <span
-                        className={`font-medium ${
-                          allDone
+                        className={`font-medium ${allDone
                             ? "line-through text-[#576359] dark:text-[#98A69A]"
                             : hasHighRisk
-                            ? "text-[#B45309] dark:text-amber-300"
-                            : "text-[#15803D] dark:text-[#4ADE80]"
-                        }`}
+                              ? "text-[#B45309] dark:text-amber-300"
+                              : "text-[#15803D] dark:text-[#4ADE80]"
+                          }`}
                       >
                         {day.tasks.length}{" "}
                         {day.tasks.length === 1
                           ? actionKindLabel(day.tasks[0].actionKind)
                           : isEn
-                          ? "block actions"
-                          : "aksi blok"}
+                            ? "block actions"
+                            : "aksi blok"}
                       </span>
                     )}
                   </div>
@@ -754,20 +748,18 @@ export function DiseasePreventionCalendar({
                               ·
                             </span>
                             <span
-                              className={`font-semibold ${
-                                task.riskLevel === "high"
+                              className={`font-semibold ${task.riskLevel === "high"
                                   ? "text-[#B45309] dark:text-amber-300"
                                   : "text-[#15803D] dark:text-[#4ADE80]"
-                              }`}
+                                }`}
                             >
                               {actionKindLabel(task.actionKind)}: {task.targetDisease}
                             </span>
                           </div>
 
                           <p
-                            className={`text-xs leading-relaxed text-[#465148] dark:text-[#B8C4BA] ${
-                              isDone ? "line-through opacity-65" : ""
-                            }`}
+                            className={`text-xs leading-relaxed text-[#465148] dark:text-[#B8C4BA] ${isDone ? "line-through opacity-65" : ""
+                              }`}
                           >
                             {task.recommendedAction}
                           </p>
@@ -779,11 +771,10 @@ export function DiseasePreventionCalendar({
                         <button
                           type="button"
                           onClick={() => handleToggleTaskDone(task.taskKey)}
-                          className={`inline-flex min-h-[34px] items-center gap-1.5 self-start rounded-md border px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
-                            isDone
+                          className={`inline-flex min-h-[34px] items-center gap-1.5 self-start rounded-md border px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${isDone
                               ? "border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D] dark:border-emerald-800/60 dark:bg-[#0D1E17] dark:text-[#4ADE80]"
                               : "border-[#D7DDD4] bg-[#F8F9F7] text-[#141A15] hover:border-[#15803D] hover:text-[#15803D] dark:border-[#2E3C30] dark:bg-[#0E120E] dark:text-[#EDF2EE] dark:hover:border-[#4ADE80] dark:hover:text-[#4ADE80]"
-                          }`}
+                            }`}
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>
@@ -792,8 +783,8 @@ export function DiseasePreventionCalendar({
                                 ? "Completed"
                                 : "Sudah Dilakukan"
                               : isEn
-                              ? "Mark Done"
-                              : "Tandai Selesai"}
+                                ? "Mark Done"
+                                : "Tandai Selesai"}
                           </span>
                         </button>
                       </div>
@@ -844,11 +835,10 @@ export function DiseasePreventionCalendar({
                         {plan.targetDisease}
                       </td>
                       <td
-                        className={`py-2.5 pr-3 font-medium ${
-                          plan.riskLevel === "high"
+                        className={`py-2.5 pr-3 font-medium ${plan.riskLevel === "high"
                             ? "text-[#B45309] dark:text-amber-300"
                             : "text-[#15803D] dark:text-[#4ADE80]"
-                        }`}
+                          }`}
                       >
                         {actionKindLabel(plan.actionKind)}
                       </td>

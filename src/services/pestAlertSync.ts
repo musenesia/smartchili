@@ -2,10 +2,14 @@ import {
   collection,
   deleteDoc,
   doc,
+  limit,
   onSnapshot,
+  orderBy,
+  query,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
   type Unsubscribe,
 } from "firebase/firestore";
 import { db, handleFirestoreError, OperationType } from "./firebase";
@@ -59,8 +63,18 @@ export function subscribeCommunityPestReports(
   onData: (reports: RegionalPestReport[]) => void
 ): Unsubscribe {
   const colRef = collection(db, PEST_REPORTS_COLLECTION);
-  return onSnapshot(
+  // Limit to last 90 days and cap at 300 docs to control Firestore read costs
+  const ninetyDaysAgo = new Date();
+  ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
+  const cutoffDate = ninetyDaysAgo.toISOString().slice(0, 10); // "YYYY-MM-DD"
+  const q = query(
     colRef,
+    where("reportedDate", ">=", cutoffDate),
+    orderBy("reportedDate", "desc"),
+    limit(300)
+  );
+  return onSnapshot(
+    q,
     (snapshot) => {
       const items: RegionalPestReport[] = snapshot.docs.map((d) => {
         const data = d.data();

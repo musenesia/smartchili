@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   CalendarPlus,
@@ -61,6 +61,13 @@ export function PlantingAiInsightsCard({
     Record<string, PlantingInsightsOutput>
   >({});
   const [scheduledRecordKey, setScheduledRecordKey] = useState<string | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, []);
 
   useEffect(() => {
     if (records.length === 0) {
@@ -126,6 +133,10 @@ export function PlantingAiInsightsCard({
 
   const runInsightsAnalysis = async (forceLocal = false) => {
     if (!canRunInsights || !selectedRecord) return;
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setLoading(true);
     setErrorMsg(null);
     setScheduledRecordKey(null);
@@ -138,6 +149,7 @@ export function PlantingAiInsightsCard({
         isOffline,
         preferOnDevice: forceLocal || preferOnDevice,
         language,
+        signal: controller.signal,
       });
 
       setResultByRecordId((prev) => ({

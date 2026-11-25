@@ -258,7 +258,7 @@ export function SettingsView({
       if (!res.ok) {
         setRestoreError(
           res.error ||
-            (isEn ? "Invalid backup file." : "Berkas cadangan tidak valid.")
+          (isEn ? "Invalid backup file." : "Berkas cadangan tidak valid.")
         );
         return;
       }
@@ -271,8 +271,8 @@ export function SettingsView({
     } catch {
       setRestoreError(
         isEn
-          ? "Could not parse JSON file. Select a valid SmartChilli backup."
-          : "Gagal membaca berkas JSON. Pilih berkas cadangan SmartChilli yang valid."
+          ? "Could not parse JSON file. Select a valid SmartChili backup."
+          : "Gagal membaca berkas JSON. Pilih berkas cadangan SmartChili yang valid."
       );
     }
   };
@@ -283,37 +283,37 @@ export function SettingsView({
     icon: typeof Settings;
     allowed: boolean;
   }> = [
-    {
-      id: "general",
-      label: isEn ? "General & Region" : "Umum & Wilayah",
-      icon: SlidersHorizontal,
-      allowed: true,
-    },
-    {
-      id: "notifications",
-      label: isEn ? "Notifications" : "Notifikasi Pupuk",
-      icon: BellRing,
-      allowed: canManageNotifications,
-    },
-    {
-      id: "export",
-      label: isEn ? "Export Data & Backup" : "Ekspor Data & Cadangan",
-      icon: Download,
-      allowed: canExport || canManageWorkspace,
-    },
-    {
-      id: "data",
-      label: isEn ? "Storage & Demo Data" : "Penyimpanan & Demo",
-      icon: Database,
-      allowed: canManageWorkspace,
-    },
-    {
-      id: "account",
-      label: isEn ? "Account & Access" : "Akun & Hak Akses",
-      icon: Shield,
-      allowed: true,
-    },
-  ];
+      {
+        id: "general",
+        label: isEn ? "General & Region" : "Umum & Wilayah",
+        icon: SlidersHorizontal,
+        allowed: true,
+      },
+      {
+        id: "notifications",
+        label: isEn ? "Notifications" : "Notifikasi Pupuk",
+        icon: BellRing,
+        allowed: canManageNotifications,
+      },
+      {
+        id: "export",
+        label: isEn ? "Export Data & Backup" : "Ekspor Data & Cadangan",
+        icon: Download,
+        allowed: canExport || canManageWorkspace,
+      },
+      {
+        id: "data",
+        label: isEn ? "Storage & Demo Data" : "Penyimpanan & Demo",
+        icon: Database,
+        allowed: canManageWorkspace,
+      },
+      {
+        id: "account",
+        label: isEn ? "Account & Access" : "Akun & Hak Akses",
+        icon: Shield,
+        allowed: true,
+      },
+    ];
 
   const categories = allCategories.filter((c) => c.allowed);
 
@@ -471,8 +471,8 @@ export function SettingsView({
         <div>
           <p className="text-xs font-medium text-[#576359] dark:text-[#98A69A]">
             {isEn
-              ? "SmartChilli · Workspace Configuration"
-              : "SmartChilli · Konfigurasi Ruang Kerja"}
+              ? "SmartChili · Workspace Configuration"
+              : "SmartChili · Konfigurasi Ruang Kerja"}
           </p>
           <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#141A15] dark:text-[#EDF2EE]">
             {isEn
@@ -523,11 +523,10 @@ export function SettingsView({
                   key={cat.id}
                   type="button"
                   onClick={() => setActiveCategory(cat.id)}
-                  className={`inline-flex min-h-[42px] items-center gap-2.5 rounded-lg px-3.5 py-2 text-left text-xs font-semibold transition-colors whitespace-nowrap shrink-0 lg:w-full ${
-                    isActive
+                  className={`inline-flex min-h-[42px] items-center gap-2.5 rounded-lg px-3.5 py-2 text-left text-xs font-semibold transition-colors whitespace-nowrap shrink-0 lg:w-full ${isActive
                       ? "bg-[#F0FDF4] text-[#15803D] dark:bg-[#0B1C16] dark:text-[#4ADE80]"
                       : "text-[#465148] hover:bg-[#F8F9F7] hover:text-[#141A15] dark:text-[#B8C4BA] dark:hover:bg-[#182019] dark:hover:text-[#EDF2EE]"
-                  }`}
+                    }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{cat.label}</span>
@@ -596,8 +595,8 @@ export function SettingsView({
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-[#576359] dark:text-[#98A69A]">
                 {isEn
-                  ? "Changes apply immediately across all SmartChilli screens and stay saved on this device."
-                  : "Perubahan langsung diterapkan ke seluruh halaman SmartChilli dan tersimpan di perangkat ini."}
+                  ? "Changes apply immediately across all SmartChili screens and stay saved on this device."
+                  : "Perubahan langsung diterapkan ke seluruh halaman SmartChili dan tersimpan di perangkat ini."}
               </p>
 
               <div className="mt-5 divide-y divide-[#ECEFE9] dark:divide-[#222D24]">
@@ -621,22 +620,20 @@ export function SettingsView({
                     <button
                       type="button"
                       onClick={() => onChangeLanguage("id")}
-                      className={`min-h-[34px] rounded-md px-3.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
-                        language === "id"
+                      className={`min-h-[34px] rounded-md px-3.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${language === "id"
                           ? "bg-white text-[#15803D] shadow-xs dark:bg-[#182019] dark:text-[#4ADE80]"
                           : "text-[#576359] hover:text-[#141A15] dark:text-[#98A69A] dark:hover:text-[#EDF2EE]"
-                      }`}
+                        }`}
                     >
                       Bahasa Indonesia
                     </button>
                     <button
                       type="button"
                       onClick={() => onChangeLanguage("en")}
-                      className={`min-h-[34px] rounded-md px-3.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
-                        language === "en"
+                      className={`min-h-[34px] rounded-md px-3.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${language === "en"
                           ? "bg-white text-[#15803D] shadow-xs dark:bg-[#182019] dark:text-[#4ADE80]"
                           : "text-[#576359] hover:text-[#141A15] dark:text-[#98A69A] dark:hover:text-[#EDF2EE]"
-                      }`}
+                        }`}
                     >
                       English
                     </button>
@@ -663,11 +660,10 @@ export function SettingsView({
                     <button
                       type="button"
                       onClick={() => onChangeTheme("light")}
-                      className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
-                        theme === "light"
+                      className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${theme === "light"
                           ? "bg-white text-[#141A15] shadow-xs"
                           : "text-[#576359] hover:text-[#141A15] dark:text-[#98A69A] dark:hover:text-[#EDF2EE]"
-                      }`}
+                        }`}
                     >
                       <Sun className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{isEn ? "Light" : "Terang"}</span>
@@ -675,11 +671,10 @@ export function SettingsView({
                     <button
                       type="button"
                       onClick={() => onChangeTheme("dark")}
-                      className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
-                        theme === "dark"
+                      className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-md px-3.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${theme === "dark"
                           ? "bg-[#182019] text-[#4ADE80] shadow-xs"
                           : "text-[#576359] hover:text-[#141A15] dark:text-[#98A69A] dark:hover:text-[#EDF2EE]"
-                      }`}
+                        }`}
                     >
                       <Moon className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{isEn ? "Dark" : "Gelap"}</span>
@@ -717,22 +712,20 @@ export function SettingsView({
                       type="button"
                       disabled={!browserOnline}
                       onClick={() => onToggleSimulateOffline(false)}
-                      className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
-                        !simulateOffline && browserOnline
+                      className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${!simulateOffline && browserOnline
                           ? "bg-white text-[#15803D] shadow-xs dark:bg-[#182019] dark:text-[#4ADE80]"
                           : "text-[#576359] disabled:opacity-50 dark:text-[#98A69A]"
-                      }`}
+                        }`}
                     >
                       {isEn ? "Hybrid Online" : "Hibrida Daring"}
                     </button>
                     <button
                       type="button"
                       onClick={() => onToggleSimulateOffline(true)}
-                      className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
-                        simulateOffline || !browserOnline
+                      className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${simulateOffline || !browserOnline
                           ? "bg-[#B45309] text-white shadow-xs dark:bg-[#A24B08]"
                           : "text-[#576359] hover:text-[#141A15] dark:text-[#98A69A] dark:hover:text-[#EDF2EE]"
-                      }`}
+                        }`}
                     >
                       {isEn ? "Simulate Offline" : "Simulasi Luring"}
                     </button>
@@ -759,8 +752,8 @@ export function SettingsView({
                           ? `Active location: ${weatherReport.locationLabel} (${locationSource === "gps" ? "Device GPS" : "Selected Hub"})`
                           : `Lokasi aktif: ${weatherReport.locationLabel} (${locationSource === "gps" ? "GPS Perangkat" : "Sentra Pilihan"})`
                         : isEn
-                        ? "Choose a chili growing hub or allow device GPS for local rain and disease risk alerts."
-                        : "Pilih sentra tanam cabai atau gunakan GPS perangkat untuk peringatan hujan & risiko patek."}
+                          ? "Choose a chili growing hub or allow device GPS for local rain and disease risk alerts."
+                          : "Pilih sentra tanam cabai atau gunakan GPS perangkat untuk peringatan hujan & risiko patek."}
                     </p>
                   </div>
 
@@ -859,19 +852,18 @@ export function SettingsView({
                         enabled: !recurringSettings.enabled,
                       })
                     }
-                    className={`min-h-[38px] rounded-lg border px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
-                      recurringSettings.enabled
+                    className={`min-h-[38px] rounded-lg border px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${recurringSettings.enabled
                         ? "border-[#BBF7D0] bg-[#F0FDF4] text-[#15803D] dark:border-emerald-800/60 dark:bg-[#0D1E17] dark:text-[#4ADE80]"
                         : "border-[#D7DDD4] bg-[#F8F9F7] text-[#465148] dark:border-[#2E3C30] dark:bg-[#182019] dark:text-[#B8C4BA]"
-                    }`}
+                      }`}
                   >
                     {recurringSettings.enabled
                       ? isEn
                         ? "Enabled"
                         : "Aktif"
                       : isEn
-                      ? "Paused"
-                      : "Dijeda"}
+                        ? "Paused"
+                        : "Dijeda"}
                   </button>
                 </div>
 
@@ -883,7 +875,7 @@ export function SettingsView({
                     </p>
                     <p className="mt-0.5 text-xs text-[#576359] dark:text-[#98A69A]">
                       {isEn
-                        ? "How often SmartChilli re-notifies for due unlogged fertilization milestones."
+                        ? "How often SmartChili re-notifies for due unlogged fertilization milestones."
                         : "Seberapa sering pengingat dikirim ulang selama jadwal pemupukan belum dicatat."}
                     </p>
                   </div>
@@ -900,11 +892,10 @@ export function SettingsView({
                               cadence,
                             })
                           }
-                          className={`min-h-[34px] rounded-md px-3.5 py-1 font-mono text-xs font-semibold tabular-nums transition-colors ${
-                            active
+                          className={`min-h-[34px] rounded-md px-3.5 py-1 font-mono text-xs font-semibold tabular-nums transition-colors ${active
                               ? "bg-white text-[#15803D] shadow-xs dark:bg-[#182019] dark:text-[#4ADE80]"
                               : "text-[#576359] hover:text-[#141A15] dark:text-[#98A69A] dark:hover:text-[#EDF2EE]"
-                          }`}
+                            }`}
                         >
                           {cadence === "24h"
                             ? isEn
@@ -952,8 +943,8 @@ export function SettingsView({
                           ? "Harvest alerts opted in"
                           : "Pengingat panen aktif"
                         : isEn
-                        ? "Harvest alerts opted out"
-                        : "Pengingat panen nonaktif"}
+                          ? "Harvest alerts opted out"
+                          : "Pengingat panen nonaktif"}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -967,8 +958,8 @@ export function SettingsView({
                           ? "OS Alerts Active"
                           : "Izin Sistem Aktif"
                         : isEn
-                        ? "Enable OS Alerts"
-                        : "Aktifkan Izin Browser"}
+                          ? "Enable OS Alerts"
+                          : "Aktifkan Izin Browser"}
                     </button>
                     <button
                       type="button"
@@ -1085,22 +1076,20 @@ export function SettingsView({
                         <button
                           type="button"
                           onClick={() => setRestoreMode("merge")}
-                          className={`min-h-[30px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
-                            restoreMode === "merge"
+                          className={`min-h-[30px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${restoreMode === "merge"
                               ? "bg-white text-[#15803D] shadow-xs dark:bg-[#182019] dark:text-[#4ADE80]"
                               : "text-[#576359] dark:text-[#98A69A]"
-                          }`}
+                            }`}
                         >
                           {isEn ? "Merge" : "Gabung"}
                         </button>
                         <button
                           type="button"
                           onClick={() => setRestoreMode("replace")}
-                          className={`min-h-[30px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
-                            restoreMode === "replace"
+                          className={`min-h-[30px] rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${restoreMode === "replace"
                               ? "bg-white text-[#B45309] shadow-xs dark:bg-[#182019] dark:text-amber-300"
                               : "text-[#576359] dark:text-[#98A69A]"
-                          }`}
+                            }`}
                         >
                           {isEn ? "Replace" : "Timpa"}
                         </button>

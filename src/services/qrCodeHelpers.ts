@@ -46,7 +46,11 @@ export function parseUrlDeepLink(): ParsedDeepLinkState {
   }
   const params = new URLSearchParams(window.location.search);
   const rawTab = params.get("tab");
-  const blockId = params.get("block")?.trim() || null;
+  // Sanitize blockId: only alphanumeric, dash, underscore; max 128 chars
+  const rawBlockId = params.get("block")?.trim() ?? "";
+  const blockId = rawBlockId
+    ? rawBlockId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 128) || null
+    : null;
 
   const validTab =
     rawTab === "landing" ||
@@ -61,10 +65,11 @@ export function parseUrlDeepLink(): ParsedDeepLinkState {
 
   let fallbackRecord: PlantingRecord | null = null;
   if (blockId) {
-    const name = params.get("n")?.trim();
+    // Sanitize display fields: strip HTML-special chars, enforce length limits
+    const name = params.get("n")?.trim().slice(0, 60).replace(/[<>"'&]/g, "") || undefined;
     const variety = params.get("v");
     const plantedDate = params.get("d");
-    const areaNote = params.get("a")?.trim() || "";
+    const areaNote = params.get("a")?.trim().slice(0, 48).replace(/[<>"'&]/g, "") || "";
     const expectedRaw = params.get("e");
     const expectedNum = expectedRaw ? Number(expectedRaw) : undefined;
 

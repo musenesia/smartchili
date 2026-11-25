@@ -54,8 +54,8 @@ export function AuthGateCard({
                   ? "Account & Role Switcher"
                   : "Akun & Peran Pengguna"
                 : isEn
-                ? "Sign In to SmartChilli Workspace"
-                : "Masuk ke Ruang Kerja SmartChilli")}
+                  ? "Sign In to SmartChili Workspace"
+                  : "Masuk ke Ruang Kerja SmartChili")}
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-[#576359] dark:text-[#98A69A] sm:text-sm">
             {isEn
@@ -105,8 +105,8 @@ export function AuthGateCard({
                   ? "Dev Demo Session"
                   : "Sesi Demo Pengembangan"
                 : isEn
-                ? "Verified Firebase Account"
-                : "Akun Firebase Terverifikasi"}
+                  ? "Verified Firebase Account"
+                  : "Akun Firebase Terverifikasi"}
             </p>
             <p className="mt-1 text-xs text-[#576359] dark:text-[#98A69A]">
               {getRoleSummary(user.role, language)}
@@ -173,8 +173,8 @@ export function AuthGateCard({
                 ? "Switch Google Account"
                 : "Ganti Akun Google"
               : isEn
-              ? "Continue with Google"
-              : "Masuk dengan Google"}
+                ? "Continue with Google"
+                : "Masuk dengan Google"}
           </span>
         </button>
       </div>
@@ -233,19 +233,18 @@ export function AuthGateCard({
                       signInDemoAccount(demo.id);
                       onClose?.();
                     }}
-                    className={`inline-flex min-h-[38px] w-full items-center justify-center rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors sm:w-auto sm:whitespace-nowrap sm:shrink-0 ${
-                      isCurrent
+                    className={`inline-flex min-h-[38px] w-full items-center justify-center rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors sm:w-auto sm:whitespace-nowrap sm:shrink-0 ${isCurrent
                         ? "border border-[#15803D] bg-[#F0FDF4] text-[#15803D] dark:border-[#4ADE80] dark:bg-[#0D1E17] dark:text-[#4ADE80]"
                         : "border border-[#D7DDD4] bg-[#F8F9F7] text-[#141A15] hover:border-[#15803D] hover:text-[#15803D] dark:border-[#2E3C30] dark:bg-[#0E120E] dark:text-[#EDF2EE] dark:hover:border-[#4ADE80] dark:hover:text-[#4ADE80]"
-                    }`}
+                      }`}
                   >
                     {isCurrent
                       ? isEn
                         ? "Active Session"
                         : "Sedang Aktif"
                       : isEn
-                      ? "Use Demo Account"
-                      : "Pakai Akun Demo"}
+                        ? "Use Demo Account"
+                        : "Pakai Akun Demo"}
                   </button>
                 </div>
               );
