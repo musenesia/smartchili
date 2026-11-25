@@ -630,9 +630,10 @@ function LeafletOutbreakMap({
             >
               {/* Leaflet Popup — shown when marker is clicked */}
               <Popup
-                onOpen={() => onSelectReport(report.id)}
-                onClose={() => {
-                  if (selectedReportId === report.id) onSelectReport(null);
+                eventHandlers={{
+                  remove: () => {
+                    if (selectedReportId === report.id) onSelectReport(null);
+                  },
                 }}
               >
                 <div className="min-w-[200px] space-y-1.5 p-0.5 text-[#141A15]">

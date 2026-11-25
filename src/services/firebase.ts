@@ -9,24 +9,33 @@ export const app = initializeApp(firebaseConfig);
 // Firebase AI Logic requires Firebase App Check (auto-enforced since Nov 2026).
 // Register a reCAPTCHA Enterprise site key for this web app in the Firebase console
 // (Security > App Check > Apps) and put it in firebase-applet-config.json -> recaptchaSiteKey.
+// In dev or hackathon evaluation/preview deployments (e.g. Railway), VITE_APPCHECK_DEBUG_TOKEN
+// can be passed to bypass reCAPTCHA and use a registered App Check debug token.
 const recaptchaSiteKey = (firebaseConfig as { recaptchaSiteKey?: string }).recaptchaSiteKey;
-if (recaptchaSiteKey) {
-  if (import.meta.env.DEV) {
-    // Local development: use the App Check debug provider. The first run prints
-    // `AppCheck debug token: "..."` to the console — register it in the Firebase
-    // console under App Check > Apps > Manage debug tokens.
-    (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN?: unknown }).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
-  }
+const explicitDebugToken =
+  typeof import.meta.env.VITE_APPCHECK_DEBUG_TOKEN === "string" &&
+  import.meta.env.VITE_APPCHECK_DEBUG_TOKEN.trim()
+    ? import.meta.env.VITE_APPCHECK_DEBUG_TOKEN.trim()
+    : null;
+
+if (explicitDebugToken) {
+  (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN?: unknown }).FIREBASE_APPCHECK_DEBUG_TOKEN =
+    explicitDebugToken;
+} else if (import.meta.env.DEV) {
+  // Local development fallback: use auto-generated debug token.
+  (self as unknown as { FIREBASE_APPCHECK_DEBUG_TOKEN?: unknown }).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+}
+
+if (recaptchaSiteKey || explicitDebugToken) {
   initializeAppCheck(app, {
-    provider: new ReCaptchaEnterpriseProvider(recaptchaSiteKey),
+    provider: new ReCaptchaEnterpriseProvider(recaptchaSiteKey || "dummy-key"),
     isTokenAutoRefreshEnabled: true,
   });
 } else {
   // eslint-disable-next-line no-console
   console.warn(
     "[SmartChilli] App Check is not configured. Firebase AI Logic will reject " +
-      "requests until a reCAPTCHA Enterprise site key is set in " +
-      "firebase-applet-config.json (recaptchaSiteKey). See App Check > Apps in the Firebase console."
+      "requests until a reCAPTCHA Enterprise site key or VITE_APPCHECK_DEBUG_TOKEN is configured."
   );
 }
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
