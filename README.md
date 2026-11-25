@@ -3,7 +3,7 @@
 # SmartChilli
 
 **Hybrid AI farm intelligence for Indonesian chili farmers** 
-<p>Built for the #BuildHybridAI hackathon with Firebase AI Logic</p>
+<p><em>Built for the #BuildHybridAI hackathon with Firebase AI Logic</em></p>
 
 </div>
 
