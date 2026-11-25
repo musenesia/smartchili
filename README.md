@@ -6,7 +6,7 @@
 
 </div>
 
-SmartChilli helps smallholder chili farmers in Indonesia diagnose plant disease from a photo, weigh market timing and oversupply risk, and plan their next planting cycle. It is a bilingual (Bahasa Indonesia / English) **Progressive Web App** whose generative-AI features run through **Firebase AI Logic** using **hybrid inference**: lightweight summaries run **on-device on Gemini Nano** (in Chrome) and fall back to a **cloud-hosted Gemini model** for full structured analysis — all through one Firebase AI Logic SDK, gated by **Firebase App Check**.
+SmartChili helps smallholder chili farmers in Indonesia diagnose plant disease from a photo, weigh market timing and oversupply risk, and plan their next planting cycle. It is a bilingual (Bahasa Indonesia / English) **Progressive Web App** whose generative-AI features run through **Firebase AI Logic** using **hybrid inference**: lightweight summaries run **on-device on Gemini Nano** (in Chrome) and fall back to a **cloud-hosted Gemini model** for full structured analysis — all through one Firebase AI Logic SDK, gated by **Firebase App Check**.
 
 This submission targets the **Web (Chrome)** platform of the #BuildHybridAI challenge.
 
