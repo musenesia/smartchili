@@ -1,6 +1,6 @@
 <div align="center">
 
-# SmartChilli
+# SmartChili
 
 **Hybrid AI farm intelligence for Indonesian chili growers** 
 <p><em>Built for the #BuildHybridAI hackathon with Firebase AI Logic</em></p>
