@@ -1,15 +1,36 @@
 <div align="center">
 
-# SmartChili
+# SmartChilli
 
 **Hybrid AI farm intelligence for Indonesian chili growers** 
 <p><em>Built for the #BuildHybridAI hackathon with Firebase AI Logic</em></p>
 
 </div>
 
-SmartChili helps smallholder chili farmers in Indonesia diagnose plant disease from a photo, weigh market timing and oversupply risk, and plan their next planting cycle. It is a bilingual (Bahasa Indonesia / English) **Progressive Web App** whose generative-AI features run through **Firebase AI Logic** using **hybrid inference**: lightweight summaries run **on-device on Gemini Nano** (in Chrome) and fall back to a **cloud-hosted Gemini model** for full structured analysis, all through one Firebase AI Logic SDK, gated by **Firebase App Check**.
+SmartChilli helps smallholder chili farmers in Indonesia diagnose plant disease from a photo, weigh market timing and oversupply risk, and plan their next planting cycle. It is a bilingual (English default / Bahasa Indonesia toggle) **Progressive Web App** whose generative-AI features run through **Firebase AI Logic** using **hybrid inference**: lightweight summaries run **on-device on Gemini Nano** (in Chrome) and fall back to a **cloud-hosted Gemini model** for full structured analysis, all through one Firebase AI Logic SDK, gated by **Firebase App Check**.
 
-This submission targets the **Web (Chrome)** platform of the #BuildHybridAI challenge.
+This submission targets the **Web (Chrome)** platform of the #BuildHybridAI challenge. SmartChilli is a **fresh project** created entirely during the submission period for this hackathon.
+
+---
+
+## Deploying (Railway / Cloud Run / similar)
+
+The app is a standard Node.js Express server + Vite PWA that works on any container host:
+
+```bash
+# Build environment variables needed at deploy time:
+NODE_ENV=production
+VITE_ADMIN_EMAIL=your@email.com
+VITE_APPCHECK_DEBUG_TOKEN=<uuid registered in Firebase App Check → Manage debug tokens>
+
+# Optional — if omitted, Open-Meteo + OSM replace Google Maps entirely (free, no key):
+GOOGLE_MAPS_API_KEY=...
+VITE_GOOGLE_MAPS_API_KEY=...
+```
+
+> **App Check on hosted deployments:** `VITE_APPCHECK_DEBUG_TOKEN` bypasses reCAPTCHA Enterprise so Firebase AI Logic calls work immediately on any domain without domain allow-listing. The debug token UUID must be registered in *Firebase Console → App Check → Apps → Manage debug tokens* first.
+
+> **Demo role accounts:** On `.railway.app` and `localhost`, the sign-in dialog shows four **Demo Role Accounts** (Admin, Agronomist, Farmer, Viewer) that bypass Google Auth so reviewers and judges can test each permission tier without a Google account.
 
 ---
 
@@ -98,7 +119,7 @@ const model = getGenerativeModel(ai, {
 
 Hybrid routing is intentional and observable in the UI:
 
-- **On-device (`PREFER`/`ONLY` on-device)** : when the device has Gemini Nano, the 2-sentence diagnosis/market/planting summary is generated on-device at no cost and works offline. If Nano is unavailable, the app falls back to a deterministic **local cached triage** built from on-device price/disease data (no network).
+- **On-device (`ONLY_ON_DEVICE`)** : when the device has Gemini Nano, the 2-sentence diagnosis/market/planting summary is generated on-device at no cost and works offline. If Nano is unavailable, the app falls back to a deterministic **local cached triage** built from on-device price/disease data (no network).
 - **Cloud (`ONLY_IN_CLOUD`)** : full-resolution image diagnosis, multi-variety market comparison, and full planting synthesis run on the cloud Gemini model. The result's `response.inferenceSource` is surfaced to the user as the inference engine that produced each answer.
 
 This means **no Gemini API key is shipped to the client or server** : requests are proxied and protected by **Firebase App Check** (required for Firebase AI Logic, auto-enforced since November 2026).
@@ -108,14 +129,14 @@ This means **no Gemini API key is shipped to the client or server** : requests a
 - `src/services/firebaseAi.ts` : initializes `getAI`, builds hybrid `GenerativeModel` instances, and exposes `runOnDeviceText()` + `runCloudStructured()` (the only inference entry points).
 - `src/services/aiPrompts.ts` : system instructions, prompts and `SchemaRequest` structured-output schemas for the three features.
 - `src/services/hybridAi.ts` : routes each feature between on-device Nano, local cached triage, and cloud inference, mapping `inferenceSource` to the app's `InferenceEngine` telemetry.
-- `src/services/firebase.ts` : Firebase initialization + **App Check** (reCAPTCHA Enterprise in production, debug provider in dev).
+- `src/services/firebase.ts` : Firebase initialization + **App Check** (reCAPTCHA Enterprise or `VITE_APPCHECK_DEBUG_TOKEN` in hosted/preview deployments, auto debug provider in local dev).
 
 ## Firebase products used
 
 - **Firebase AI Logic** : hybrid on-device + cloud Gemini inference (the SDK the hackathon requires).
-- **Firebase App Check** : enforced for Firebase AI Logic (reCAPTCHA Enterprise for the hosted PWA; debug tokens accepted for the submission).
-- **Cloud Firestore** : user profiles, planting records, fertilizer applications, community pest reports (named database, role-based security rules in `firestore.rules`).
-- **Firebase Authentication** : Google sign-in with role-based access (admin / agronomist / farmer / viewer).
+- **Firebase App Check** : enforced for Firebase AI Logic (reCAPTCHA Enterprise or registered debug tokens via `VITE_APPCHECK_DEBUG_TOKEN`).
+- **Cloud Firestore** : user profiles, planting records, fertilizer applications, community pest reports (role-based security rules in `firestore.rules`).
+- **Firebase Authentication** : Google sign-in with role-based access (admin / agronomist / farmer / viewer), plus built-in demo role accounts in dev/preview deployments for testing each permission tier.
 
 ## Role-based access control (RBAC)
 
@@ -178,10 +199,10 @@ React 19 + Vite 8 + TypeScript, Tailwind CSS, Recharts, `vite-plugin-pwa`, Fireb
 
 **Prerequisites:** Node.js.
 
-1. Install dependencies: `npm install`
+1. Install dependencies: `npm install --legacy-peer-deps` *(required for `react-leaflet`'s React 18 peer dependency under React 19)*.
 2. Copy `.env.example` to `.env.local` and set `VITE_ADMIN_EMAIL`.
    - `GOOGLE_MAPS_API_KEY` and `VITE_GOOGLE_MAPS_API_KEY` are **optional**. If not set, weather data comes from [Open-Meteo](https://open-meteo.com) (free, no key) and the in-app map uses [Leaflet + OpenStreetMap](https://leafletjs.com) (free, no key) automatically.
-3. On first run, open the browser console and copy the printed `AppCheck debug token: "..."`, then register it under *App Check → Apps → Manage debug tokens*.
+3. On first run, open the browser console and copy the printed `AppCheck debug token: "..."`, then register it under *App Check → Apps → Manage debug tokens*. (For hosted preview deployments without reCAPTCHA Enterprise domain setup, set `VITE_APPCHECK_DEBUG_TOKEN` at build time.)
 4. Run the app: `npm run dev`
 
 ## Build
@@ -195,16 +216,17 @@ React 19 + Vite 8 + TypeScript, Tailwind CSS, Recharts, `vite-plugin-pwa`, Fireb
 ```
 src/
   services/
-    firebase.ts        # Firebase init + App Check
-    firebaseAi.ts      # Firebase AI Logic: getAI, hybrid model + runners
-    aiPrompts.ts       # prompts + JSON schemas (structured output)
-    hybridAi.ts        # feature routing: on-device Nano / local triage / cloud
-    firestoreSync.ts    pestAlertSync.ts   plantingSchedule.ts   rbac.ts ...
-  contexts/             # Auth, AppConfig, Weather, Community, Planting, Intelligence
-  components/           # PlantDoctorView, PriceAdvisorView, PlantingRecordsView, ...
-server.ts              # PWA shell + /api/health + /api/maps/config + /api/weather (non-AI)
-firestore.rules        # role-based security rules
-firebase-applet-config.json  # Firebase web config (incl. recaptchaSiteKey)
+    firebase.ts        # Firebase init + App Check (reCAPTCHA / debug token)
+    firebaseAi.ts      # Firebase AI Logic: getAI, hybrid GenerativeModel runners
+    aiPrompts.ts       # System prompts + JSON SchemaRequest for structured output
+    hybridAi.ts        # Feature routing: on-device Nano → local triage → cloud
+    firestoreSync.ts   pestAlertSync.ts   plantingSchedule.ts   rbac.ts   localStore.ts  ...
+  contexts/            # Auth, AppConfig, Weather, Community, Planting, Intelligence
+  components/          # PlantDoctorView, PriceAdvisorView, PlantingRecordsView, PestAlertView, ...
+server.ts              # Express: PWA shell + /api/health + /api/weather (non-AI)
+firestore.rules        # Firestore role-based security rules
+firebase-applet-config.json  # Firebase web app config (apiKey, projectId, recaptchaSiteKey, ...)
+.env.example           # Environment variable reference
 ```
 
 ## License
