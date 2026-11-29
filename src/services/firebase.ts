@@ -38,7 +38,10 @@ if (recaptchaSiteKey || explicitDebugToken) {
       "requests until a reCAPTCHA Enterprise site key or VITE_APPCHECK_DEBUG_TOKEN is configured."
   );
 }
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+const firestoreDatabaseId = (firebaseConfig as { firestoreDatabaseId?: string }).firestoreDatabaseId;
+export const db = firestoreDatabaseId
+  ? getFirestore(app, firestoreDatabaseId)
+  : getFirestore(app);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
