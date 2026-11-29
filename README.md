@@ -90,7 +90,7 @@ Both problems share the same structural barrier: the information a farmer needs 
 
 ## Value proposition
 
-SmartChilli attacks both problems with a single offline-friendly field tool. Three AI features, running through Firebase AI Logic with hybrid on-device and cloud inference, give a farmer decision support at the moment they need it, without requiring a data connection for every interaction:
+SmartChili addresses both problems with a single offline-friendly field tool. Three AI features, running through Firebase AI Logic with hybrid on-device and cloud inference, give a farmer decision support at the moment they need it, without requiring a data connection for every interaction:
 
 - **Plant Doctor** : photo diagnosis (Anthracnose vs. Cercospora vs. Leaf Curl Virus vs. wilt vs. healthy) with severity level, targeted spraying guidance, and a plain-language summary. On-device Gemini Nano produces the 2-sentence farmer summary; full structured diagnosis runs on the cloud model when connectivity is available.
 - **Price & Timing Advisor** : decision-support answers on price and oversupply risk across varieties and harvest windows. Single-variety questions are answered on-device from cached price series; multi-variety comparisons and staggered-planting analysis route to the cloud.
