@@ -76,12 +76,14 @@ const DEV_DEMO_STORAGE_KEY = "smartchili_dev_demo_id";
 
 function detectDevDemoEnabled(): boolean {
   if (import.meta.env.DEV) return true;
+  if (import.meta.env.VITE_ENABLE_DEMO_ACCOUNTS === "true") return true;
   if (typeof window !== "undefined") {
     const host = window.location.hostname;
     return (
       host === "localhost" ||
       host === "127.0.0.1" ||
-      host.startsWith("ais-dev-")
+      host.startsWith("ais-dev-") ||
+      host.endsWith(".railway.app")
     );
   }
   return false;
